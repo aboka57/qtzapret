@@ -109,8 +109,9 @@ export async function checkRestrictions(params: {
 
   const { data, error } = await supabase.rpc(
     "check_restrictions",
-    args as Parameters<typeof supabase.rpc<"check_restrictions">>[1],
+    args as unknown as Record<string, never>,
   );
+
   if (error) throw error;
 
   return (data ?? []) as Order[];
