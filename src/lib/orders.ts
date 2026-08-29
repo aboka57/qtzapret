@@ -92,19 +92,26 @@ export async function checkRestrictions(params: {
   operation?: string;
   date?: string;
 }) {
-  const { data, error } = await supabase.rpc("check_restrictions", {
-    p_station_from: params.station_from || undefined,
-    p_station_to: params.station_to || undefined,
-    p_wagon_kind: params.wagon_kind || undefined,
-    p_wagon_type: params.wagon_type || undefined,
-    p_cargo: params.cargo || undefined,
-    p_cargo_code: params.cargo_code || undefined,
-    p_consignee: params.consignee || undefined,
-    p_consignor: params.consignor || undefined,
-    p_operation: params.operation || undefined,
-    p_date: params.date || undefined,
-  });
+  const args: Record<string, string> = {};
+  const put = (key: string, value?: string) => {
+    if (value && value.trim()) args[key] = value.trim();
+  };
+  put("p_station_from", params.station_from);
+  put("p_station_to", params.station_to);
+  put("p_wagon_kind", params.wagon_kind);
+  put("p_wagon_type", params.wagon_type);
+  put("p_cargo", params.cargo);
+  put("p_cargo_code", params.cargo_code);
+  put("p_consignee", params.consignee);
+  put("p_consignor", params.consignor);
+  put("p_operation", params.operation);
+  put("p_date", params.date);
 
+  const { data, error } = await supabase.rpc(
+    "check_restrictions",
+    args as Parameters<typeof supabase.rpc<"check_restrictions">>[1],
+  );
   if (error) throw error;
+
   return (data ?? []) as Order[];
 }
