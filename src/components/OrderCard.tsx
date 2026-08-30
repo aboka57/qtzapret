@@ -1,0 +1,80 @@
+import { Link } from "@tanstack/react-router";
+
+import { KindBadge, StatusBadge } from "@/components/StatusBadge";
+import { formatDate, validityText } from "@/lib/domain";
+import { useI18n } from "@/lib/i18n";
+import type { Order } from "@/lib/orders";
+
+function Chips({ label, values }: { label: string; values: string[] }) {
+  if (!values.length) return null;
+  return (
+    <div className="text-xs">
+      <span className="text-muted-foreground">{label}: </span>
+      <span className="text-foreground">{values.join(", ")}</span>
+    </div>
+  );
+}
+
+export function OrderCard({ order, compact }: { order: Order; compact?: boolean }) {
+  const { t, lang } = useI18n();
+
+  return (
+    <article className="rounded-xl border border-border bg-card p-4 shadow-sm">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="font-mono text-sm font-bold text-primary">№ {order.number}</span>
+        <span className="text-xs text-muted-foreground">{formatDate(order.order_date)}</span>
+        <StatusBadge status={order.status} lang={lang} />
+        {order.kinds.map((k) => (
+          <KindBadge key={k} kind={k} lang={lang} custom={order.custom_kind} />
+        ))}
+      </div>
+
+      <h3 className="mt-2 text-base font-semibold text-foreground">{order.title}</h3>
+      <p className="text-xs text-muted-foreground">{validityText(order, lang)}</p>
+
+      {!compact && (
+        <div className="mt-3 space-y-1">
+          {order.full_text && <p className="text-sm whitespace-pre-line text-foreground">{order.full_text}</p>}
+          <Chips label={t("stationFrom")} values={order.stations_from} />
+          <Chips label={t("stationTo")} values={order.stations_to} />
+          <Chips label={t("stations")} values={order.stations_any} />
+          <Chips label={t("stationCode")} values={order.station_codes} />
+          <Chips label={t("wagonKind")} values={order.wagon_kinds} />
+          <Chips label={t("wagonType")} values={order.wagon_types} />
+          <Chips label={t("ownership")} values={order.wagon_ownership} />
+          <Chips label={t("cargo")} values={order.cargo_names} />
+          <Chips label={t("cargoCode")} values={order.cargo_codes} />
+          <Chips label={t("consignee")} values={order.consignees} />
+          <Chips label={t("consignor")} values={order.consignors} />
+          <Chips label={t("forwarder")} values={order.forwarders} />
+          <Chips label={t("operator")} values={order.operators} />
+          <Chips label={t("messageKind")} values={order.message_kinds} />
+          <Chips
+            label={t("exclusions")}
+            values={[...order.station_exclusions, ...order.wagon_exclusions, ...order.cargo_exclusions]}
+          />
+          {order.approval_with && (
+            <div className="text-xs">
+              <span className="text-muted-foreground">{t("approvalWith")}: </span>
+              <span className="text-foreground">{order.approval_with}</span>
+            </div>
+          )}
+          {order.issued_by && (
+            <div className="text-xs">
+              <span className="text-muted-foreground">{t("issuedBy")}: </span>
+              <span className="text-foreground">{order.issued_by}</span>
+            </div>
+          )}
+        </div>
+      )}
+
+      <Link
+        to="/orders/$id"
+        params={{ id: order.id }}
+        className="mt-3 inline-block text-xs font-semibold text-primary hover:underline"
+      >
+        {t("open")} →
+      </Link>
+    </article>
+  );
+}
