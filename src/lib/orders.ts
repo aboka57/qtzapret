@@ -43,11 +43,24 @@ export async function fetchOrderHistory(orderId: string) {
   return data;
 }
 
-export async function fetchReference(table: "stations" | "cargos" | "wagon_types" | "railway_admins") {
+export type RefTable = "stations" | "cargos" | "wagon_types" | "railway_admins";
+
+export type ReferenceRow = {
+  id: string;
+  name: string;
+  code?: string | null;
+  region?: string | null;
+  category?: string | null;
+  group_name?: string | null;
+  created_at: string;
+};
+
+export async function fetchReference(table: RefTable): Promise<ReferenceRow[]> {
   const { data, error } = await supabase.from(table).select("*").order("name");
   if (error) throw error;
-  return data;
+  return (data ?? []) as ReferenceRow[];
 }
+
 
 export async function logAction(params: {
   order?: Pick<Order, "id" | "number"> | null;
