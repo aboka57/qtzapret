@@ -113,6 +113,9 @@ const DICT = {
   },
   addValue: { ru: "Добавить", kz: "Қосу" },
   loading: { ru: "Загрузка…", kz: "Жүктелуде…" },
+  noAccess: { ru: "Доступ запрещён", kz: "Қол жетімсіз" },
+  deleted: { ru: "Приказ удалён", kz: "Бұйрық жойылды" },
+
 } as const;
 
 export type DictKey = keyof typeof DICT;
