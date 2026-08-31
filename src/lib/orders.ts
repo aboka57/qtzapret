@@ -17,6 +17,17 @@ export async function fetchOrders(opts: { archived?: boolean } = {}) {
   return data;
 }
 
+export async function fetchAllOrders(): Promise<Order[]> {
+  const { data, error } = await supabase
+    .from("orders")
+    .select("*")
+    .order("order_date", { ascending: false, nullsFirst: false })
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data ?? [];
+}
+
+
 export async function fetchOrder(id: string) {
   const { data, error } = await supabase.from("orders").select("*").eq("id", id).maybeSingle();
   if (error) throw error;
