@@ -80,14 +80,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "Ktztrue.kz — база приказов КТЖ" },
+      {
+        name: "description",
+        content: "Внутренняя база приказов и ограничений КТЖ: запреты, разрешения и согласования.",
+      },
+      { name: "author", content: "Ktztrue.kz" },
+      { property: "og:title", content: "Ktztrue.kz — база приказов КТЖ" },
+      {
+        property: "og:description",
+        content: "Быстрая проверка запретов, разрешений и согласований по станциям, вагонам и грузам.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+
     ],
     links: [
       {
