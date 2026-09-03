@@ -80,13 +80,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Ktztrue.kz — база приказов КТЖ" },
+      { title: "Ktzapret.kz — база приказов КТЖ" },
       {
         name: "description",
         content: "Внутренняя база приказов и ограничений КТЖ: запреты, разрешения и согласования.",
       },
-      { name: "author", content: "Ktztrue.kz" },
-      { property: "og:title", content: "Ktztrue.kz — база приказов КТЖ" },
+      { name: "author", content: "Ktzapret.kz" },
+      { property: "og:title", content: "Ktzapret.kz — база приказов КТЖ" },
       {
         property: "og:description",
         content: "Быстрая проверка запретов, разрешений и согласований по станциям, вагонам и грузам.",
@@ -100,7 +100,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@400;500;600;700;800&display=swap",
+      },
+      { rel: "icon", href: "/ktz-logo.png", type: "image/png" },
     ],
   }),
   shellComponent: RootShell,
