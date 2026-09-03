@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { LogOut, Menu, TrainFront } from "lucide-react";
+import { LogOut, Menu } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -18,14 +18,16 @@ import { cn } from "@/lib/utils";
 function LangSwitch() {
   const { lang, setLang } = useI18n();
   return (
-    <div className="flex overflow-hidden rounded-md border border-border">
+    <div className="flex overflow-hidden rounded-md border border-border bg-secondary/60 backdrop-blur-sm">
       {(["ru", "kz"] as const).map((l) => (
         <button
           key={l}
           onClick={() => setLang(l)}
           className={cn(
-            "px-2.5 py-1 text-xs font-semibold uppercase transition-colors",
-            lang === l ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-secondary",
+            "px-2.5 py-1 text-xs font-semibold uppercase tracking-wider transition-all",
+            lang === l
+              ? "bg-primary/90 text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]"
+              : "text-muted-foreground hover:bg-white/5 hover:text-foreground",
           )}
         >
           {l}
@@ -55,8 +57,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           key={l.to}
           to={l.to}
           onClick={() => setOpen(false)}
-          className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-          activeProps={{ className: "bg-secondary text-foreground" }}
+          className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-all hover:bg-white/5 hover:text-foreground"
+          activeProps={{ className: "bg-primary/15 text-primary ring-1 ring-primary/30 shadow-[0_0_16px_-4px_rgba(83,32,192,0.5)]" }}
         >
           {l.label}
         </Link>
@@ -66,24 +68,28 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4">
+      <header className="sticky top-0 z-40 border-b border-border bg-sidebar/90 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild className="lg:hidden">
-              <Button variant="ghost" size="icon">
+              <Button variant="ghost" size="icon" className="text-foreground hover:bg-white/5">
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-64 p-4">
+            <SheetContent side="left" className="w-64 border-r-border bg-sidebar/95 p-4 backdrop-blur-xl">
               <div className="mt-8 flex flex-col gap-1">{nav}</div>
             </SheetContent>
           </Sheet>
 
-          <Link to="/dashboard" className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              <TrainFront className="h-4 w-4" />
+          <Link to="/" className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full chrome">
+              <img
+                src="/ktz-logo.png"
+                alt="Ktzapret.kz"
+                className="h-full w-full object-contain p-0.5"
+              />
             </span>
-            <span className="text-base font-bold tracking-tight text-foreground">Ktztrue.kz</span>
+            <span className="chrome-text text-base font-bold tracking-wide">Ktzapret.kz</span>
           </Link>
 
           <nav className="ml-4 hidden items-center gap-1 lg:flex">{nav}</nav>
@@ -92,12 +98,19 @@ export function AppShell({ children }: { children: ReactNode }) {
             <LangSwitch />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="max-w-45 truncate">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="max-w-45 truncate border-border bg-secondary/40 font-mono text-xs text-foreground backdrop-blur-sm hover:bg-white/5"
+                >
                   {user?.email}
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem disabled className="text-xs">
+              <DropdownMenuContent
+                align="end"
+                className="border-border bg-popover/95 text-popover-foreground backdrop-blur-xl"
+              >
+                <DropdownMenuItem disabled className="text-xs font-medium text-muted-foreground">
                   {role === "super_admin" ? "Super Admin" : role === "admin" ? "Admin" : "User"}
                 </DropdownMenuItem>
                 <DropdownMenuItem
@@ -105,6 +118,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     await supabase.auth.signOut();
                     window.location.href = "/";
                   }}
+                  className="text-foreground focus:bg-primary/15 focus:text-primary"
                 >
                   <LogOut className="mr-2 h-4 w-4" />
                   {t("signOut")}
@@ -115,8 +129,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main className="mx-auto max-w-7xl px-4 py-6">{children}</main>
-      <footer className="border-t border-border py-6 text-center text-xs text-muted-foreground">
-        Ktztrue.kz — внутренняя база приказов и ограничений КТЖ
+      <footer className="border-t border-border bg-sidebar/40 py-6 text-center text-xs text-muted-foreground backdrop-blur-sm">
+        Ktzapret.kz — внутренняя база приказов и ограничений КТЖ
       </footer>
     </div>
   );
