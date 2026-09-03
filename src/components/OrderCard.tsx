@@ -19,7 +19,7 @@ export function OrderCard({ order, compact }: { order: Order; compact?: boolean 
   const { t, lang } = useI18n();
 
   return (
-    <article className="rounded-xl border border-border bg-card p-4 shadow-sm">
+    <article className="panel rounded-xl p-4 transition-transform duration-200 hover:translate-y-[-1px]">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-mono text-sm font-bold text-primary">№ {order.number}</span>
         <span className="text-xs text-muted-foreground">{formatDate(order.order_date)}</span>
@@ -71,7 +71,7 @@ export function OrderCard({ order, compact }: { order: Order; compact?: boolean 
       <Link
         to="/orders/$id"
         params={{ id: order.id }}
-        className="mt-3 inline-block text-xs font-semibold text-primary hover:underline"
+        className="mt-3 inline-block text-xs font-semibold text-primary transition-colors hover:text-icy-aqua hover:underline"
       >
         {t("open")} →
       </Link>
