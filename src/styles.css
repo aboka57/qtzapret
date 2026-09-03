@@ -64,6 +64,11 @@
   --color-neutralstate: var(--neutralstate);
   --color-neutralstate-foreground: var(--neutralstate-foreground);
   --color-neutralstate-soft: var(--neutralstate-soft);
+  --color-icy-aqua: var(--icy-aqua);
+  --color-parchment: var(--parchment);
+  --color-ultrasonic-blue: var(--ultrasonic-blue);
+  --color-crimson-violet: var(--crimson-violet);
+  --color-coffee-bean: var(--coffee-bean);
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Unbounded", "Manrope", ui-sans-serif, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
