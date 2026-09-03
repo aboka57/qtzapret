@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ShieldCheck, TrainFront } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -12,12 +12,12 @@ import { useI18n } from "@/lib/i18n";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Вход — Ktztrue.kz" },
+      { title: "Вход — Ktzapret.kz" },
       {
         name: "description",
-        content: "Вход в базу приказов и ограничений КТЖ Ktztrue.kz через корпоративный аккаунт Google.",
+        content: "Вход в базу приказов и ограничений КТЖ Ktzapret.kz через корпоративный аккаунт Google.",
       },
-      { property: "og:title", content: "Вход — Ktztrue.kz" },
+      { property: "og:title", content: "Вход — Ktzapret.kz" },
       { property: "og:description", content: "Доступ к внутренней базе приказов КТЖ." },
     ],
   }),
@@ -50,21 +50,28 @@ function AuthPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="items-center text-center">
-          <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <TrainFront className="h-5 w-5" />
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_40%_at_50%_-10%,rgba(83,32,192,0.22),transparent_70%)]" />
+      <Card className="panel relative w-full max-w-md overflow-hidden border-border/60">
+        <div className="sheen pointer-events-none absolute inset-0 opacity-30" />
+        <CardHeader className="relative items-center text-center">
+          <span className="chrome mx-auto flex h-14 w-14 items-center justify-center rounded-2xl">
+            <img src="/ktz-logo.png" alt="Ktzapret.kz" className="h-10 w-10 object-contain" />
           </span>
-          <CardTitle className="mt-3 text-2xl">Ktztrue.kz</CardTitle>
-          <CardDescription>{t("tagline")}</CardDescription>
+          <CardTitle className="chrome-text mt-4 text-3xl tracking-wide">Ktzapret.kz</CardTitle>
+          <CardDescription className="text-muted-foreground">{t("tagline")}</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <Button className="w-full" size="lg" onClick={signIn} disabled={busy}>
+        <CardContent className="relative space-y-4">
+          <Button
+            className="w-full bg-primary font-semibold tracking-wide shadow-[0_0_24px_-6px_rgba(83,32,192,0.55)] transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-4px_rgba(83,32,192,0.7)]"
+            size="lg"
+            onClick={signIn}
+            disabled={busy}
+          >
             {t("signIn")}
           </Button>
           <p className="flex items-start gap-2 text-xs text-muted-foreground">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-icy-aqua" />
             Доступ к данным предоставляется только сотрудникам. Все действия администраторов фиксируются в
             истории изменений.
           </p>
