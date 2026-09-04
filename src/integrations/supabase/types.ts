@@ -152,6 +152,7 @@ export type Database = {
           status: Database["public"]["Enums"]["order_status"]
           title: string
           updated_at: string
+          updated_by: string | null
           valid_from: string | null
           valid_note: string | null
           valid_to: string | null
@@ -192,6 +193,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["order_status"]
           title: string
           updated_at?: string
+          updated_by?: string | null
           valid_from?: string | null
           valid_note?: string | null
           valid_to?: string | null
@@ -232,6 +234,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["order_status"]
           title?: string
           updated_at?: string
+          updated_by?: string | null
           valid_from?: string | null
           valid_note?: string | null
           valid_to?: string | null
@@ -405,6 +408,7 @@ export type Database = {
           status: Database["public"]["Enums"]["order_status"]
           title: string
           updated_at: string
+          updated_by: string | null
           valid_from: string | null
           valid_note: string | null
           valid_to: string | null
@@ -431,6 +435,16 @@ export type Database = {
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
       is_super: { Args: { _user_id: string }; Returns: boolean }
+      list_app_users: {
+        Args: never
+        Returns: {
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+        }[]
+      }
       norm_key: { Args: { v: string }; Returns: string }
     }
     Enums: {
