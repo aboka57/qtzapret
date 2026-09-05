@@ -4,17 +4,30 @@ import type { Database } from "@/integrations/supabase/types";
 export type Order = Database["public"]["Tables"]["orders"]["Row"];
 export type OrderInsert = Database["public"]["Tables"]["orders"]["Insert"];
 
+export function todayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 export async function fetchOrders(opts: { archived?: boolean } = {}) {
-  const query = supabase
+  const base = supabase
     .from("orders")
     .select("*")
     .order("order_date", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: false });
-  const { data, error } = opts.archived
-    ? await query.neq("status", "active")
-    : await query.eq("status", "active");
+
+  if (opts.archived) {
+    const { data, error } = await base.neq("status", "active");
+    if (error) throw error;
+    return (data ?? []).concat([]);
+  }
+
+  const { data, error } = await base.eq("status", "active");
   if (error) throw error;
-  return data;
+  // Просроченные по дате приказы не считаются действующими, даже если
+  // ночная автоархивация ещё не отработала.
+  const today = todayISO();
+  return (data ?? []).filter((o) => !o.valid_to || o.valid_to >= today);
 }
 
 export async function fetchAllOrders(): Promise<Order[]> {
@@ -105,7 +118,6 @@ export function matchesQuery(o: Order, q: string) {
 }
 
 export async function checkRestrictions(params: {
-  station_from?: string;
   station_to?: string;
   wagon_kind?: string;
   wagon_type?: string;
@@ -120,7 +132,6 @@ export async function checkRestrictions(params: {
   const put = (key: string, value?: string) => {
     if (value && value.trim()) args[key] = value.trim();
   };
-  put("p_station_from", params.station_from);
   put("p_station_to", params.station_to);
   put("p_wagon_kind", params.wagon_kind);
   put("p_wagon_type", params.wagon_type);
@@ -139,4 +150,51 @@ export async function checkRestrictions(params: {
   if (error) throw error;
 
   return (data ?? []) as Order[];
+}
+
+
+export type UserRow = {
+  id: string;
+  email: string;
+  full_name: string | null;
+  created_at: string;
+  role: "super_admin" | "admin" | "user" | null;
+};
+
+export async function fetchAppUsers(): Promise<UserRow[]> {
+  const { data, error } = await supabase.rpc("list_app_users");
+  if (error) throw error;
+  return (data ?? []) as UserRow[];
+}
+
+export async function setUserRole(userId: string, role: "admin" | "user") {
+  const { error: delErr } = await supabase
+    .from("user_roles")
+    .delete()
+    .eq("user_id", userId)
+    .neq("role", "super_admin");
+  if (delErr) throw delErr;
+  const { error } = await supabase.from("user_roles").insert({ user_id: userId, role });
+  if (error) throw error;
+}
+
+export async function fetchActorLog(email: string) {
+  const { data, error } = await supabase
+    .from("audit_log")
+    .select("*")
+    .eq("actor_email", email)
+    .order("created_at", { ascending: false })
+    .limit(200);
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function fetchProfileEmails(ids: (string | null)[]) {
+  const unique = Array.from(new Set(ids.filter((v): v is string => !!v)));
+  if (!unique.length) return {} as Record<string, string>;
+  const { data, error } = await supabase.from("profiles").select("id,email").in("id", unique);
+  if (error) return {} as Record<string, string>;
+  const map: Record<string, string> = {};
+  for (const row of data ?? []) map[row.id] = row.email;
+  return map;
 }
