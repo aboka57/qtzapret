@@ -20,7 +20,7 @@ function Train({ scale = 1 }: { scale?: number }) {
   );
 }
 
-export function TrainLoader({ label, className }: { label?: string; className?: string }) {
+export function TrainLoader({ label, className }: { label?: string | undefined; className?: string | undefined }) {
   return (
     <div className={cn("flex flex-col items-center gap-2", className)}>
       <div className="relative w-56 overflow-hidden">
@@ -34,7 +34,7 @@ export function TrainLoader({ label, className }: { label?: string; className?: 
   );
 }
 
-export function TrainLoaderMini({ label }: { label?: string }) {
+export function TrainLoaderMini({ label }: { label?: string | undefined }) {
   return (
     <div className="flex items-center gap-3">
       <div className="relative w-24 overflow-hidden">
@@ -46,7 +46,7 @@ export function TrainLoaderMini({ label }: { label?: string }) {
   );
 }
 
-export function FullscreenTrainLoader({ label }: { label?: string }) {
+export function FullscreenTrainLoader({ label }: { label?: string | undefined }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-md">
       <TrainLoader label={label} />
