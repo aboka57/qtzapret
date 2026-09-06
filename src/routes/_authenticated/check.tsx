@@ -3,7 +3,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AlertTriangle, Ban, CheckCircle2, Info, Layers, ShieldQuestion } from "lucide-react";
 import { useState } from "react";
 
-import { OrderCard } from "@/components/OrderCard";
+import { DatePicker } from "@/components/DatePicker";
+import { OrderCarousel } from "@/components/OrderCarousel";
+import { TrainLoaderMini } from "@/components/TrainLoader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -15,13 +17,13 @@ import { checkRestrictions, fetchReference, type Order } from "@/lib/orders";
 export const Route = createFileRoute("/_authenticated/check")({
   head: () => ({
     meta: [
-      { title: "Проверка ограничений — Ktztrue.kz" },
+      { title: "Проверка ограничений — ktzapret.kz" },
       {
         name: "description",
         content:
           "Проверка запретов, разрешений и согласований по станции, роду вагона, грузу и виду операции в базе приказов КТЖ.",
       },
-      { property: "og:title", content: "Проверка ограничений — Ktztrue.kz" },
+      { property: "og:title", content: "Проверка ограничений — ktzapret.kz" },
       { property: "og:description", content: "Проверьте, есть ли запрет или требуется согласование." },
     ],
   }),
@@ -29,7 +31,6 @@ export const Route = createFileRoute("/_authenticated/check")({
 });
 
 const EMPTY = {
-  station_from: "",
   station_to: "",
   wagon_kind: "",
   wagon_type: "",
@@ -43,12 +44,13 @@ const EMPTY = {
 
 function ResultBanner({ kind, count }: { kind: ResultKind; count: number }) {
   const { t } = useI18n();
+  const base = "anim-stamp rounded-xl border p-5";
   if (kind === "none") {
     return (
-      <div className="rounded-xl border border-permit/30 bg-permit-soft p-5">
+      <div className={`${base} border-permit/40 bg-permit-soft`}>
         <div className="flex items-center gap-2 text-permit">
-          <CheckCircle2 className="h-6 w-6" />
-          <h2 className="text-xl font-bold">{t("resultNoneTitle")}</h2>
+          <CheckCircle2 className="h-7 w-7" />
+          <h2 className="text-2xl font-bold tracking-wide">{t("resultNoneTitle")}</h2>
         </div>
         <p className="mt-2 text-sm text-foreground">{t("resultNoneText")}</p>
         <p className="mt-2 flex items-start gap-2 text-xs text-muted-foreground">
@@ -60,10 +62,10 @@ function ResultBanner({ kind, count }: { kind: ResultKind; count: number }) {
   }
   if (kind === "ban") {
     return (
-      <div className="rounded-xl border border-ban/30 bg-ban-soft p-5">
+      <div className={`${base} border-ban/40 bg-ban-soft`}>
         <div className="flex items-center gap-2 text-ban">
-          <Ban className="h-6 w-6" />
-          <h2 className="text-xl font-bold">{t("resultBanTitle")}</h2>
+          <Ban className="h-7 w-7" />
+          <h2 className="text-2xl font-bold tracking-wide">{t("resultBanTitle")}</h2>
         </div>
         <p className="mt-2 text-sm text-foreground">
           {t("ordersFound")}: {count}
@@ -73,10 +75,10 @@ function ResultBanner({ kind, count }: { kind: ResultKind; count: number }) {
   }
   if (kind === "approval") {
     return (
-      <div className="rounded-xl border border-approval/30 bg-approval-soft p-5">
+      <div className={`${base} border-approval/40 bg-approval-soft`}>
         <div className="flex items-center gap-2 text-approval">
-          <ShieldQuestion className="h-6 w-6" />
-          <h2 className="text-xl font-bold">{t("resultApprovalTitle")}</h2>
+          <ShieldQuestion className="h-7 w-7" />
+          <h2 className="text-2xl font-bold tracking-wide">{t("resultApprovalTitle")}</h2>
         </div>
         <p className="mt-2 text-sm text-foreground">
           {t("ordersFound")}: {count}
@@ -85,10 +87,10 @@ function ResultBanner({ kind, count }: { kind: ResultKind; count: number }) {
     );
   }
   return (
-    <div className="rounded-xl border border-approval/30 bg-approval-soft p-5">
+    <div className={`${base} border-approval/40 bg-approval-soft`}>
       <div className="flex items-center gap-2 text-approval">
-        <Layers className="h-6 w-6" />
-        <h2 className="text-xl font-bold">{t("resultMultiTitle")}</h2>
+        <Layers className="h-7 w-7" />
+        <h2 className="text-2xl font-bold tracking-wide">{t("resultMultiTitle")}</h2>
       </div>
       <p className="mt-2 text-sm text-foreground">{t("resultMultiText")}</p>
     </div>
@@ -119,11 +121,10 @@ function CheckPage() {
     }
   };
 
-  const field = (key: keyof typeof EMPTY, label: string, list?: string[], type = "text") => (
+  const field = (key: keyof typeof EMPTY, label: string, list?: string[]) => (
     <div className="space-y-1.5">
       <Label className="text-xs font-medium text-muted-foreground">{label}</Label>
       <Input
-        type={type}
         value={form[key]}
         list={list ? `list-${key}` : undefined}
         onChange={(e) => set(key)(e.target.value)}
@@ -140,14 +141,13 @@ function CheckPage() {
 
   return (
     <div className="space-y-6">
-      <Card>
+      <Card className="panel">
         <CardHeader>
-          <CardTitle className="text-base">{t("nav_check")}</CardTitle>
+          <CardTitle className="chrome-text text-lg">{t("nav_check")}</CardTitle>
           <p className="text-xs text-muted-foreground">{t("hintMultiCondition")}</p>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {field("station_from", t("stationFrom"), stations.map((s) => s.name))}
             {field("station_to", t("stationTo"), stations.map((s) => s.name))}
             {field("cargo", t("cargo"), cargos.map((c) => c.name))}
             {field("cargo_code", t("cargoCode"), cargos.map((c) => c.code ?? "").filter(Boolean))}
@@ -170,14 +170,15 @@ function CheckPage() {
                 ))}
               </select>
             </div>
-            {field("date", t("date"), undefined, "date")}
+            <DatePicker label={t("date")} value={form.date} onChange={set("date")} />
           </div>
-          <div className="flex gap-2">
-            <Button onClick={run} disabled={busy}>
+          <div className="flex items-center gap-2">
+            <Button onClick={run} disabled={busy} className="press glow-ring">
               {t("check")}
             </Button>
             <Button
               variant="outline"
+              className="press"
               onClick={() => {
                 setForm({ ...EMPTY });
                 setResult(null);
@@ -185,20 +186,15 @@ function CheckPage() {
             >
               {t("reset")}
             </Button>
+            {busy && <TrainLoaderMini label="проверяем…" />}
           </div>
         </CardContent>
       </Card>
 
-      {result && (
+      {result && !busy && (
         <div className="space-y-4">
           <ResultBanner kind={resolveResult(result)} count={result.length} />
-          {result.length > 0 && (
-            <div className="space-y-3">
-              {result.map((o) => (
-                <OrderCard key={o.id} order={o} />
-              ))}
-            </div>
-          )}
+          {result.length > 0 && <OrderCarousel orders={result} />}
           {result.length > 0 && (
             <p className="flex items-start gap-2 text-xs text-muted-foreground">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />

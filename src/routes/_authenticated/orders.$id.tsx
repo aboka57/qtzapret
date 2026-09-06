@@ -14,9 +14,9 @@ import { fetchAttachments, fetchOrder, fetchOrderHistory } from "@/lib/orders";
 export const Route = createFileRoute("/_authenticated/orders/$id")({
   head: () => ({
     meta: [
-      { title: "Приказ — Ktztrue.kz" },
+      { title: "Приказ — ktzapret.kz" },
       { name: "description", content: "Карточка приказа КТЖ: условия, исключения, срок действия и документы." },
-      { property: "og:title", content: "Приказ — Ktztrue.kz" },
+      { property: "og:title", content: "Приказ — ktzapret.kz" },
       { property: "og:description", content: "Полные условия приказа и прикреплённые документы." },
     ],
   }),
@@ -49,7 +49,7 @@ function OrderDetail() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link to="/orders" search={{ q: "", kind: "" }} className="text-xs font-semibold text-primary hover:underline">
+        <Link to="/orders" search={{ q: "", kind: "", sort: "created_desc" as const }} className="text-xs font-semibold text-primary hover:underline">
           ← {t("nav_orders")}
         </Link>
         {isStaff && (

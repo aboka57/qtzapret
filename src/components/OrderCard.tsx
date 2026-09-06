@@ -1,9 +1,10 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 
 import { KindBadge, StatusBadge } from "@/components/StatusBadge";
 import { formatDate, validityText } from "@/lib/domain";
 import { useI18n } from "@/lib/i18n";
-import type { Order } from "@/lib/orders";
+import { fetchProfileEmails, type Order } from "@/lib/orders";
 
 function Chips({ label, values }: { label: string; values: string[] }) {
   if (!values.length) return null;
@@ -17,6 +18,15 @@ function Chips({ label, values }: { label: string; values: string[] }) {
 
 export function OrderCard({ order, compact }: { order: Order; compact?: boolean }) {
   const { t, lang } = useI18n();
+  const authorIds = [order.created_by, order.updated_by].filter((v): v is string => !!v);
+  const { data: emails = {} } = useQuery({
+    queryKey: ["profile-emails", authorIds],
+    queryFn: () => fetchProfileEmails(authorIds),
+    enabled: authorIds.length > 0,
+    staleTime: 5 * 60 * 1000,
+  });
+  const authorEmail = order.created_by ? emails[order.created_by] : undefined;
+  const editorEmail = order.updated_by ? emails[order.updated_by] : undefined;
 
   return (
     <article className="panel rounded-xl p-4 transition-transform duration-200 hover:translate-y-[-1px]">
@@ -68,10 +78,19 @@ export function OrderCard({ order, compact }: { order: Order; compact?: boolean 
         </div>
       )}
 
+      <div className="mt-3 space-y-0.5 border-t border-border/60 pt-2 font-mono text-[11px] text-muted-foreground">
+        <p>
+          Добавил: {authorEmail ?? "—"} · {formatDate(order.created_at.slice(0, 10))}
+        </p>
+        {editorEmail && order.updated_by !== order.created_by ? (
+          <p>Изменил: {editorEmail}</p>
+        ) : null}
+      </div>
+
       <Link
         to="/orders/$id"
         params={{ id: order.id }}
-        className="mt-3 inline-block text-xs font-semibold text-primary transition-colors hover:text-icy-aqua hover:underline"
+        className="mt-3 inline-block text-xs font-semibold text-primary transition-colors hover:text-baby-blue hover:underline"
       >
         {t("open")} →
       </Link>

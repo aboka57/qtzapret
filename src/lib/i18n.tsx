@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import type { Lang } from "./domain";
 
 const DICT = {
-  appName: { ru: "Ktztrue.kz", kz: "Ktztrue.kz" },
+  appName: { ru: "ktzapret.kz", kz: "ktzapret.kz" },
   tagline: {
     ru: "Внутренняя база приказов и ограничений КТЖ",
     kz: "ҚТЖ бұйрықтары мен шектеулерінің ішкі базасы",
