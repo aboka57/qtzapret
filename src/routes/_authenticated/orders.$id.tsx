@@ -49,7 +49,7 @@ function OrderDetail() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link to="/orders" search={{ q: "", kind: "" }} className="text-xs font-semibold text-primary hover:underline">
+        <Link to="/orders" search={{ q: "", kind: "", sort: "created_desc" as const }} className="text-xs font-semibold text-primary hover:underline">
           ← {t("nav_orders")}
         </Link>
         {isStaff && (

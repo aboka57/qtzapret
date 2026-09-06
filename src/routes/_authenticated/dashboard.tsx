@@ -53,7 +53,7 @@ function Dashboard() {
           className="mt-4 flex flex-col gap-2 sm:flex-row"
           onSubmit={(e) => {
             e.preventDefault();
-            void navigate({ to: "/orders", search: { q, kind: "" } });
+            void navigate({ to: "/orders", search: { q, kind: "", sort: "created_desc" as const } });
           }}
         >
           <div className="relative flex-1">
