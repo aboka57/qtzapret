@@ -7,6 +7,7 @@ import { TagInput } from "@/components/TagInput";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { DatePicker } from "@/components/DatePicker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -110,6 +111,18 @@ export function OrderForm({ order }: { order?: Order | null }) {
       toast.error("Заполните номер и название приказа");
       return;
     }
+    if (f.validity_kind === "range" && (!f.valid_from || !f.valid_to)) {
+      toast.error("Укажите обе даты срока действия через календарь");
+      return;
+    }
+    if (f.validity_kind === "from_only" && !f.valid_from) {
+      toast.error("Укажите дату начала действия через календарь");
+      return;
+    }
+    if (f.valid_from && f.valid_to && f.valid_to < f.valid_from) {
+      toast.error("Дата окончания не может быть раньше даты начала");
+      return;
+    }
     setBusy(true);
     try {
       const payload = {
@@ -186,10 +199,11 @@ export function OrderForm({ order }: { order?: Order | null }) {
               <Label className="text-xs text-muted-foreground">{t("orderNumber")} *</Label>
               <Input value={f.number} onChange={(e) => set("number", e.target.value)} />
             </div>
-            <div className="space-y-1.5">
-              <Label className="text-xs text-muted-foreground">{t("orderDate")}</Label>
-              <Input type="date" value={f.order_date} onChange={(e) => set("order_date", e.target.value)} />
-            </div>
+            <DatePicker
+              label={t("orderDate")}
+              value={f.order_date}
+              onChange={(v) => set("order_date", v)}
+            />
             <div className="space-y-1.5">
               <Label className="text-xs text-muted-foreground">{t("issuedBy")}</Label>
               <Input value={f.issued_by} onChange={(e) => set("issued_by", e.target.value)} />
@@ -269,14 +283,13 @@ export function OrderForm({ order }: { order?: Order | null }) {
                 ))}
               </select>
             </div>
-            <div className="space-y-1.5">
-              <Label className="text-xs text-muted-foreground">{t("validFrom")}</Label>
-              <Input type="date" value={f.valid_from} onChange={(e) => set("valid_from", e.target.value)} />
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-xs text-muted-foreground">{t("validTo")}</Label>
-              <Input type="date" value={f.valid_to} onChange={(e) => set("valid_to", e.target.value)} />
-            </div>
+            <DatePicker label={t("validFrom")} value={f.valid_from} onChange={(v) => set("valid_from", v)} />
+            <DatePicker
+              label={t("validTo")}
+              value={f.valid_to}
+              onChange={(v) => set("valid_to", v)}
+              error={!!f.valid_from && !!f.valid_to && f.valid_to < f.valid_from}
+            />
             <div className="space-y-1.5">
               <Label className="text-xs text-muted-foreground">{t("notes")}</Label>
               <Input

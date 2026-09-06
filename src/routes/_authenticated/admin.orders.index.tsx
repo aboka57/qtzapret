@@ -25,7 +25,7 @@ export const Route = createFileRoute("/_authenticated/admin/orders/")({
 
 function AdminOrders() {
   const { t, lang } = useI18n();
-  const { isSuper, isStaff } = useAuth();
+  const { isStaff } = useAuth();
   const qc = useQueryClient();
   const { data: orders = [], isLoading } = useQuery({ queryKey: ["orders", "all"], queryFn: fetchAllOrders });
 
@@ -72,7 +72,7 @@ function AdminOrders() {
                 {t("edit")}
               </Link>
             </Button>
-            {isSuper && (
+            {isStaff && (
               <Button size="sm" variant="destructive" onClick={() => void remove(o.id, o.number)}>
                 <Trash2 className="h-3.5 w-3.5" />
               </Button>
