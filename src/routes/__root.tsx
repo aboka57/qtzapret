@@ -80,13 +80,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Ktzapret.kz — база приказов КТЖ" },
+      { title: "ktzapret.kz — база приказов КТЖ" },
       {
         name: "description",
         content: "Внутренняя база приказов и ограничений КТЖ: запреты, разрешения и согласования.",
       },
-      { name: "author", content: "Ktzapret.kz" },
-      { property: "og:title", content: "Ktzapret.kz — база приказов КТЖ" },
+      { name: "author", content: "ktzapret.kz" },
+      { property: "og:title", content: "ktzapret.kz — база приказов КТЖ" },
       {
         property: "og:description",
         content: "Быстрая проверка запретов, разрешений и согласований по станциям, вагонам и грузам.",
