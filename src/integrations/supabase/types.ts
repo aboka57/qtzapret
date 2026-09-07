@@ -363,7 +363,12 @@ export type Database = {
     }
     Functions: {
       arr_hit: { Args: { arr: string[]; val: string }; Returns: boolean }
+      arr_hit_strict: { Args: { arr: string[]; val: string }; Returns: boolean }
       arr_matches: { Args: { arr: string[]; val: string }; Returns: boolean }
+      arr_matches_strict: {
+        Args: { arr: string[]; val: string }
+        Returns: boolean
+      }
       check_restrictions: {
         Args: {
           p_cargo?: string
@@ -371,8 +376,8 @@ export type Database = {
           p_consignee?: string
           p_consignor?: string
           p_date?: string
+          p_number?: string
           p_operation?: string
-          p_station_from?: string
           p_station_to?: string
           p_wagon_kind?: string
           p_wagon_type?: string
