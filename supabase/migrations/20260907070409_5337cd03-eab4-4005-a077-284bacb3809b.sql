@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.list_app_users() FROM anon;
