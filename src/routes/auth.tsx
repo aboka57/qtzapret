@@ -9,7 +9,13 @@ import { lovable } from "@/integrations/lovable/index";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 
+const SAFE_PATHS = ["/check", "/dashboard", "/orders", "/archive", "/admin/orders", "/admin/users"];
+
 export const Route = createFileRoute("/auth")({
+  validateSearch: (search: Record<string, unknown>): { redirect?: string } => {
+    const value = search["redirect"];
+    return typeof value === "string" && SAFE_PATHS.includes(value) ? { redirect: value } : {};
+  },
   head: () => ({
     meta: [
       { title: "Вход — ktzapret.kz" },
@@ -28,18 +34,24 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const { t } = useI18n();
   const navigate = useNavigate();
+  const { redirect } = Route.useSearch();
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) void navigate({ to: "/dashboard" });
+      if (data.session) {
+        if (redirect === "/orders") void navigate({ to: "/orders", search: { q: "", kind: "", sort: "created_desc" } });
+        else void navigate({ to: (redirect ?? "/dashboard") as "/dashboard" });
+      }
     });
-  }, [navigate]);
+  }, [navigate, redirect]);
 
   const signIn = async () => {
     setBusy(true);
     const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
+      redirect_uri: redirect
+        ? `${window.location.origin}/auth?redirect=${encodeURIComponent(redirect)}`
+        : window.location.origin,
     });
     if (result.error) {
       setBusy(false);
@@ -47,7 +59,7 @@ function AuthPage() {
       return;
     }
     if (result.redirected) return;
-    void navigate({ to: "/dashboard" });
+    void navigate({ to: (redirect ?? "/dashboard") as "/dashboard" });
   };
 
   return (

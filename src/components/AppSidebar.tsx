@@ -73,7 +73,7 @@ export function AppSidebar() {
 
       <SidebarContent>
         <SidebarGroup>
-          {!collapsed && <SidebarGroupLabel>{t("nav_dashboard")}</SidebarGroupLabel>}
+          {!collapsed && <SidebarGroupLabel>Навигация</SidebarGroupLabel>}
           <SidebarGroupContent>{renderItems(main)}</SidebarGroupContent>
         </SidebarGroup>
 
