@@ -12,11 +12,10 @@ import { useI18n } from "@/lib/i18n";
 const SAFE_PATHS = ["/check", "/dashboard", "/orders", "/archive", "/admin/orders", "/admin/users"];
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    redirect: typeof search.redirect === "string" && SAFE_PATHS.includes(search.redirect)
-      ? search.redirect
-      : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): { redirect?: string } => {
+    const value = search["redirect"];
+    return typeof value === "string" && SAFE_PATHS.includes(value) ? { redirect: value } : {};
+  },
   head: () => ({
     meta: [
       { title: "Вход — ktzapret.kz" },
