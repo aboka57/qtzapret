@@ -88,34 +88,6 @@ function Dashboard() {
         ))}
       </section>
 
-      <section>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">{t("latestOrders")}</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {isLoading && <p className="text-sm text-muted-foreground">{t("loading")}</p>}
-            {orders.slice(0, 8).map((o) => (
-              <Link
-                key={o.id}
-                to="/orders/$id"
-                params={{ id: o.id }}
-                className="block rounded-lg border border-border p-3 transition-colors hover:bg-secondary"
-              >
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs font-semibold text-primary">№ {o.number}</span>
-                  <span className="text-xs text-muted-foreground">{formatDate(o.order_date)}</span>
-                  {o.kinds.map((k) => (
-                    <KindBadge key={k} kind={k} lang={lang} custom={o.custom_kind} />
-                  ))}
-                </div>
-                <div className="mt-1 text-sm font-medium text-foreground">{o.title}</div>
-                <div className="text-xs text-muted-foreground">{validityText(o, lang)}</div>
-              </Link>
-            ))}
-          </CardContent>
-        </Card>
-      </section>
     </div>
   );
 }
