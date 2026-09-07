@@ -49,7 +49,7 @@ const SECTIONS = [
 ];
 
 function LandingPage() {
-  const { user, loading } = useAuth();
+  const { user } = useAuth();
 
   return (
     <div className="min-h-screen">
@@ -101,7 +101,7 @@ function LandingPage() {
                   Проверить ограничение
                 </Button>
                 <p className="text-center text-xs text-muted-foreground">
-                  {loading ? "Проверяем доступ…" : "Сначала авторизуйтесь — проверка доступна работникам КТЖ."}
+                  Сначала авторизуйтесь — проверка доступна работникам КТЖ.
                 </p>
                 <Button asChild variant="outline" size="lg" className="press w-full border-primary/50">
                   <Link to="/auth" search={{ redirect: "/check" }}>

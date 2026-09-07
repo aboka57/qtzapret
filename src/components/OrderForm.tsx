@@ -138,7 +138,11 @@ export function OrderForm({ order }: { order?: Order | null }) {
       } as never;
 
       if (order) {
-        const { error } = await supabase.from("orders").update(payload).eq("id", order.id);
+        const { data: me } = await supabase.auth.getUser();
+        const { error } = await supabase
+          .from("orders")
+          .update({ ...(payload as object), updated_by: me.user?.id ?? null } as never)
+          .eq("id", order.id);
         if (error) throw error;
         await logAction({ order, action: "updated" });
         toast.success("Приказ обновлён");
