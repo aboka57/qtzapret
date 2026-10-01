@@ -1,3 +1,4 @@
+import type { MouseEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 
@@ -31,7 +32,7 @@ export function OrderCard({ order, compact }: { order: Order; compact?: boolean 
   const editorEmail = order.updated_by ? emails[order.updated_by] : undefined;
 
   const navigate = useNavigate();
-  const open = (e: React.MouseEvent) => {
+  const open = (e: MouseEvent<HTMLElement>) => {
     const target = e.target as HTMLElement;
     if (target.closest("button, a, input, select")) return;
     if (window.getSelection()?.toString()) return;
