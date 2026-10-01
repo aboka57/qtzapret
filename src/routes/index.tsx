@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Archive, ClipboardList, Lock, LogIn, ScanSearch, ShieldCheck } from "lucide-react";
 
+import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -54,10 +55,7 @@ function LandingPage() {
   return (
     <div className="min-h-screen">
       <header className="glass sticky top-0 z-40 flex h-16 items-center gap-3 px-4">
-        <span className="chrome flex h-9 w-9 items-center justify-center overflow-hidden rounded-full">
-          <img src="/ktz-logo.png" alt="ktzapret.kz" className="h-full w-full object-contain p-0.5" />
-        </span>
-        <span className="chrome-text text-base font-bold tracking-wide">ktzapret.kz</span>
+        <Logo className="h-9 sm:h-10" />
         <div className="ml-auto">
           {user ? (
             <Button asChild size="sm" className="press">

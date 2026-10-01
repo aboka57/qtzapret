@@ -1,8 +1,9 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { useRouterState } from "@tanstack/react-router";
 import { LogOut } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { AppSidebar } from "@/components/AppSidebar";
+import { Logo } from "@/components/Logo";
 import { PageTransition } from "@/components/PageTransition";
 import { Button } from "@/components/ui/button";
 import {
@@ -51,9 +52,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <SidebarInset className="bg-transparent">
           <header className="glass sticky top-0 z-40 flex h-14 items-center gap-2 px-3">
             <SidebarTrigger className="press text-foreground" />
-            <Link to="/" className="chrome-text hidden text-sm font-bold tracking-wide sm:block">
-              ktzapret.kz
-            </Link>
+            <Logo className="h-7 sm:h-8" />
             <div className="ml-auto flex items-center gap-2">
               <LangSwitch />
               <DropdownMenu>

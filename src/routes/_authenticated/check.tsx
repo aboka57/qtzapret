@@ -5,6 +5,8 @@ import { useState } from "react";
 
 import { DatePicker } from "@/components/DatePicker";
 import { OrderCarousel } from "@/components/OrderCarousel";
+import { RecentChips } from "@/components/RecentChips";
+import { useRecentSearches } from "@/hooks/useRecentSearches";
 import { TrainLoaderMini } from "@/components/TrainLoader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,13 +19,13 @@ import { checkRestrictions, fetchReference, type Order } from "@/lib/orders";
 export const Route = createFileRoute("/_authenticated/check")({
   head: () => ({
     meta: [
-      { title: "Проверка ограничений — ktzapret.kz" },
+      { title: "Проверка ограничений — QTZapret.kz" },
       {
         name: "description",
         content:
           "Проверка запретов, разрешений и согласований по станции, роду вагона, грузу и виду операции в базе приказов КТЖ.",
       },
-      { property: "og:title", content: "Проверка ограничений — ktzapret.kz" },
+      { property: "og:title", content: "Проверка ограничений — QTZapret.kz" },
       { property: "og:description", content: "Проверьте, есть ли запрет или требуется согласование." },
     ],
   }),
@@ -31,6 +33,7 @@ export const Route = createFileRoute("/_authenticated/check")({
 });
 
 const EMPTY = {
+  number: "",
   station_to: "",
   wagon_kind: "",
   wagon_type: "",
@@ -110,10 +113,15 @@ function CheckPage() {
     queryFn: () => fetchReference("wagon_types"),
   });
 
+  const recentStations = useRecentSearches("station");
+  const recentNumbers = useRecentSearches("number");
+
   const set = (key: keyof typeof EMPTY) => (v: string) => setForm((f) => ({ ...f, [key]: v }));
 
   const run = async () => {
     setBusy(true);
+    recentStations.add(form.station_to);
+    recentNumbers.add(form.number);
     try {
       setResult(await checkRestrictions(form));
     } finally {
@@ -121,13 +129,21 @@ function CheckPage() {
     }
   };
 
-  const field = (key: keyof typeof EMPTY, label: string, list?: string[]) => (
+  const field = (
+    key: keyof typeof EMPTY,
+    label: string,
+    list?: string[],
+    recent?: ReturnType<typeof useRecentSearches>,
+  ) => (
     <div className="space-y-1.5">
       <Label className="text-xs font-medium text-muted-foreground">{label}</Label>
       <Input
         value={form[key]}
         list={list ? `list-${key}` : undefined}
         onChange={(e) => set(key)(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") void run();
+        }}
       />
       {list ? (
         <datalist id={`list-${key}`}>
@@ -136,6 +152,7 @@ function CheckPage() {
           ))}
         </datalist>
       ) : null}
+      {recent ? <RecentChips items={recent.items} onPick={set(key)} onClear={recent.clear} /> : null}
     </div>
   );
 
@@ -148,7 +165,8 @@ function CheckPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {field("station_to", t("stationTo"), stations.map((s) => s.name))}
+            {field("number", "Номер приказа", undefined, recentNumbers)}
+            {field("station_to", t("stationTo"), stations.map((s) => s.name), recentStations)}
             {field("cargo", t("cargo"), cargos.map((c) => c.name))}
             {field("cargo_code", t("cargoCode"), cargos.map((c) => c.code ?? "").filter(Boolean))}
             {field("wagon_kind", t("wagonKind"), wagons.map((w) => w.name))}
