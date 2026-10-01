@@ -117,7 +117,12 @@ export function matchesQuery(o: Order, q: string) {
   return tokens.every((tok) => hay.includes(tok));
 }
 
+export function hasStation(o: Order) {
+  return o.stations_to.length + o.stations_any.length + o.station_codes.length > 0;
+}
+
 export async function checkRestrictions(params: {
+  number?: string;
   station_to?: string;
   wagon_kind?: string;
   wagon_type?: string;
@@ -132,6 +137,7 @@ export async function checkRestrictions(params: {
   const put = (key: string, value?: string) => {
     if (value && value.trim()) args[key] = value.trim();
   };
+  put("p_number", params.number);
   put("p_station_to", params.station_to);
   put("p_wagon_kind", params.wagon_kind);
   put("p_wagon_type", params.wagon_type);
