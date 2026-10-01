@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
+
+import { ShareOrderButton } from "@/components/ShareOrderButton";
 
 import { KindBadge, StatusBadge } from "@/components/StatusBadge";
 import { formatDate, validityText } from "@/lib/domain";
@@ -28,8 +30,25 @@ export function OrderCard({ order, compact }: { order: Order; compact?: boolean 
   const authorEmail = order.created_by ? emails[order.created_by] : undefined;
   const editorEmail = order.updated_by ? emails[order.updated_by] : undefined;
 
+  const navigate = useNavigate();
+  const open = (e: React.MouseEvent) => {
+    const target = e.target as HTMLElement;
+    if (target.closest("button, a, input, select")) return;
+    if (window.getSelection()?.toString()) return;
+    void navigate({ to: "/orders/$id", params: { id: order.id } });
+  };
+
   return (
-    <article className="panel rounded-xl p-4 transition-transform duration-200 hover:translate-y-[-1px]">
+    <article
+      role="link"
+      tabIndex={0}
+      onClick={open}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") void navigate({ to: "/orders/$id", params: { id: order.id } });
+      }}
+      title={t("open")}
+      className="panel cursor-pointer rounded-xl p-4 transition-all duration-200 hover:translate-y-[-1px] hover:border-primary/60 hover:shadow-[0_0_24px_-8px_rgba(80,138,168,0.7)]"
+    >
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-mono text-sm font-bold text-primary">№ {order.number}</span>
         <span className="text-xs text-muted-foreground">{formatDate(order.order_date)}</span>
@@ -37,6 +56,9 @@ export function OrderCard({ order, compact }: { order: Order; compact?: boolean 
         {order.kinds.map((k) => (
           <KindBadge key={k} kind={k} lang={lang} custom={order.custom_kind} />
         ))}
+        <span className="ml-auto">
+          <ShareOrderButton order={order} />
+        </span>
       </div>
 
       <h3 className="mt-2 text-base font-semibold text-foreground">{order.title}</h3>
@@ -87,13 +109,6 @@ export function OrderCard({ order, compact }: { order: Order; compact?: boolean 
         ) : null}
       </div>
 
-      <Link
-        to="/orders/$id"
-        params={{ id: order.id }}
-        className="mt-3 inline-block text-xs font-semibold text-primary transition-colors hover:text-baby-blue hover:underline"
-      >
-        {t("open")} →
-      </Link>
     </article>
   );
 }
