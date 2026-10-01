@@ -1,5 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Archive, ClipboardList, LayoutDashboard, ScanSearch, Shield, Users } from "lucide-react";
+import { Archive, ClipboardList, Globe, Home, LayoutDashboard, ScanSearch, Shield, Users } from "lucide-react";
+
+import { LOGO_URL, Logo } from "@/components/Logo";
 
 import {
   Sidebar,
@@ -25,7 +27,9 @@ export function AppSidebar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   const main = [
+    { to: "/", label: "Главная", icon: Home },
     { to: "/check", label: t("nav_check"), icon: ScanSearch },
+    { to: "/general", label: "Общие ограничения", icon: Globe },
     { to: "/dashboard", label: t("nav_dashboard"), icon: LayoutDashboard },
     { to: "/orders", label: t("nav_orders"), icon: ClipboardList },
     { to: "/archive", label: t("nav_archive"), icon: Archive },
@@ -63,12 +67,15 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon" className="border-sidebar-border">
       <SidebarHeader>
-        <Link to="/" className="flex items-center gap-2.5 px-1 py-1">
-          <span className="chrome flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full">
-            <img src="/ktz-logo.png" alt="ktzapret.kz" className="h-full w-full object-contain p-0.5" />
-          </span>
-          {!collapsed && <span className="chrome-text text-sm font-bold tracking-wide">ktzapret.kz</span>}
-        </Link>
+        <div className="flex items-center px-1 py-1">
+          {collapsed ? (
+            <Link to="/" aria-label="Главная">
+              <img src={LOGO_URL} alt="QTZapret.kz" className="h-8 w-8 object-cover object-left" />
+            </Link>
+          ) : (
+            <Logo className="h-9" onClick={() => setOpenMobile(false)} />
+          )}
+        </div>
       </SidebarHeader>
 
       <SidebarContent>

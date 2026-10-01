@@ -7,9 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { lovable } from "@/integrations/lovable/index";
 import { supabase } from "@/integrations/supabase/client";
+import { Logo } from "@/components/Logo";
 import { useI18n } from "@/lib/i18n";
 
-const SAFE_PATHS = ["/check", "/dashboard", "/orders", "/archive", "/admin/orders", "/admin/users"];
+const SAFE_PATHS = ["/check", "/general", "/dashboard", "/orders", "/archive", "/admin/orders", "/admin/users"];
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (search: Record<string, unknown>): { redirect?: string } => {
@@ -37,13 +38,16 @@ function AuthPage() {
   const { redirect } = Route.useSearch();
   const [busy, setBusy] = useState(false);
 
+  const goAfterLogin = () => {
+    if (redirect === "/orders") void navigate({ to: "/orders", search: { q: "", kind: "", sort: "created_desc" } });
+    else void navigate({ to: (redirect ?? "/") as "/" });
+  };
+
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) {
-        if (redirect === "/orders") void navigate({ to: "/orders", search: { q: "", kind: "", sort: "created_desc" } });
-        else void navigate({ to: (redirect ?? "/dashboard") as "/dashboard" });
-      }
+      if (data.session) goAfterLogin();
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigate, redirect]);
 
   const signIn = async () => {
@@ -59,7 +63,7 @@ function AuthPage() {
       return;
     }
     if (result.redirected) return;
-    void navigate({ to: (redirect ?? "/dashboard") as "/dashboard" });
+    goAfterLogin();
   };
 
   return (
@@ -68,10 +72,8 @@ function AuthPage() {
       <Card className="panel relative w-full max-w-md overflow-hidden border-border/60">
         <div className="sheen pointer-events-none absolute inset-0 opacity-30" />
         <CardHeader className="relative items-center text-center">
-          <span className="chrome mx-auto flex h-14 w-14 items-center justify-center rounded-2xl">
-            <img src="/ktz-logo.png" alt="ktzapret.kz" className="h-10 w-10 object-contain" />
-          </span>
-          <CardTitle className="chrome-text mt-4 text-3xl tracking-wide">ktzapret.kz</CardTitle>
+          <Logo className="mx-auto h-16 sm:h-20" />
+          <CardTitle className="sr-only">QTZapret.kz</CardTitle>
           <CardDescription className="text-muted-foreground">{t("tagline")}</CardDescription>
         </CardHeader>
         <CardContent className="relative space-y-4">
