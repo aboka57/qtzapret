@@ -22,7 +22,7 @@ export const Route = createFileRoute("/_authenticated/orders/$id")({
   }),
   errorComponent: ({ error }) => (
     <p role="alert" className="rounded-xl border border-border bg-card p-6 text-sm">
-      {error.message}
+      {error instanceof Error ? error.message : String(error)}
     </p>
   ),
   notFoundComponent: () => <p className="p-6 text-sm text-muted-foreground">Приказ не найден</p>,
