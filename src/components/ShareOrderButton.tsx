@@ -1,5 +1,5 @@
 import { Share2 } from "lucide-react";
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import { toast } from "sonner";
 
 import { LOGO_URL } from "@/components/Logo";
@@ -164,7 +164,7 @@ async function renderCard(o: Order): Promise<Blob | null> {
 export function ShareOrderButton({ order }: { order: Order }) {
   const [busy, setBusy] = useState(false);
 
-  const share = async (e: React.MouseEvent) => {
+  const share = async (e: MouseEvent) => {
     e.stopPropagation();
     setBusy(true);
     const url = `${window.location.origin}/orders/${order.id}`;
