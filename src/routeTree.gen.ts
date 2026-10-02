@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedArchiveRouteImport } from './routes/_authenticated/archive'
 import { Route as AuthenticatedCheckRouteImport } from './routes/_authenticated/check'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedGeneralRouteImport } from './routes/_authenticated/general'
 import { Route as AuthenticatedOrdersIndexRouteImport } from './routes/_authenticated/orders.index'
 import { Route as AuthenticatedOrdersIdRouteImport } from './routes/_authenticated/orders.$id'
 import { Route as AuthenticatedAdminOrdersIndexRouteImport } from './routes/_authenticated/admin.orders.index'
@@ -50,6 +51,11 @@ const AuthenticatedCheckRoute = AuthenticatedCheckRouteImport.update({
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedGeneralRoute = AuthenticatedGeneralRouteImport.update({
+  id: '/general',
+  path: '/general',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedOrdersIndexRoute =
@@ -100,6 +106,7 @@ export interface FileRoutesByFullPath {
   '/archive': typeof AuthenticatedArchiveRoute
   '/check': typeof AuthenticatedCheckRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/general': typeof AuthenticatedGeneralRoute
   '/orders/$id': typeof AuthenticatedOrdersIdRoute
   '/orders/': typeof AuthenticatedOrdersIndexRoute
   '/admin/orders/new': typeof AuthenticatedAdminOrdersNewRoute
@@ -114,6 +121,7 @@ export interface FileRoutesByTo {
   '/archive': typeof AuthenticatedArchiveRoute
   '/check': typeof AuthenticatedCheckRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/general': typeof AuthenticatedGeneralRoute
   '/orders/$id': typeof AuthenticatedOrdersIdRoute
   '/orders': typeof AuthenticatedOrdersIndexRoute
   '/admin/orders/new': typeof AuthenticatedAdminOrdersNewRoute
@@ -130,6 +138,7 @@ export interface FileRoutesById {
   '/_authenticated/archive': typeof AuthenticatedArchiveRoute
   '/_authenticated/check': typeof AuthenticatedCheckRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/general': typeof AuthenticatedGeneralRoute
   '/_authenticated/orders/$id': typeof AuthenticatedOrdersIdRoute
   '/_authenticated/orders/': typeof AuthenticatedOrdersIndexRoute
   '/_authenticated/admin/orders/new': typeof AuthenticatedAdminOrdersNewRoute
@@ -146,6 +155,7 @@ export interface FileRouteTypes {
     | '/archive'
     | '/check'
     | '/dashboard'
+    | '/general'
     | '/orders/$id'
     | '/orders/'
     | '/admin/orders/new'
@@ -160,6 +170,7 @@ export interface FileRouteTypes {
     | '/archive'
     | '/check'
     | '/dashboard'
+    | '/general'
     | '/orders/$id'
     | '/orders'
     | '/admin/orders/new'
@@ -175,6 +186,7 @@ export interface FileRouteTypes {
     | '/_authenticated/archive'
     | '/_authenticated/check'
     | '/_authenticated/dashboard'
+    | '/_authenticated/general'
     | '/_authenticated/orders/$id'
     | '/_authenticated/orders/'
     | '/_authenticated/admin/orders/new'
@@ -234,6 +246,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/general': {
+      id: '/_authenticated/general'
+      path: '/general'
+      fullPath: '/general'
+      preLoaderRoute: typeof AuthenticatedGeneralRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/orders/': {
       id: '/_authenticated/orders/'
       path: '/orders'
@@ -290,6 +309,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedArchiveRoute: typeof AuthenticatedArchiveRoute
   AuthenticatedCheckRoute: typeof AuthenticatedCheckRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedGeneralRoute: typeof AuthenticatedGeneralRoute
   AuthenticatedOrdersIdRoute: typeof AuthenticatedOrdersIdRoute
   AuthenticatedOrdersIndexRoute: typeof AuthenticatedOrdersIndexRoute
   AuthenticatedAdminOrdersNewRoute: typeof AuthenticatedAdminOrdersNewRoute
@@ -303,6 +323,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedArchiveRoute: AuthenticatedArchiveRoute,
   AuthenticatedCheckRoute: AuthenticatedCheckRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedGeneralRoute: AuthenticatedGeneralRoute,
   AuthenticatedOrdersIdRoute: AuthenticatedOrdersIdRoute,
   AuthenticatedOrdersIndexRoute: AuthenticatedOrdersIndexRoute,
   AuthenticatedAdminOrdersNewRoute: AuthenticatedAdminOrdersNewRoute,
