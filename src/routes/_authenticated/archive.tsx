@@ -8,9 +8,9 @@ import { fetchOrders } from "@/lib/orders";
 export const Route = createFileRoute("/_authenticated/archive")({
   head: () => ({
     meta: [
-      { title: "Архив приказов — ktzapret.kz" },
+      { title: "Архив приказов — QTZapret.kz" },
       { name: "description", content: "Истёкшие, отменённые и архивные приказы КТЖ для справки и истории." },
-      { property: "og:title", content: "Архив приказов — ktzapret.kz" },
+      { property: "og:title", content: "Архив приказов — QTZapret.kz" },
       { property: "og:description", content: "Архив недействующих приказов КТЖ." },
     ],
   }),

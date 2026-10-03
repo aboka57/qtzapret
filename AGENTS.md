@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Generate share-card QR codes in the browser from the canonical `/orders/$id` URL so each shared image opens its exact order.

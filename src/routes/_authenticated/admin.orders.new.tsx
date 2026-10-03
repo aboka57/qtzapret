@@ -7,9 +7,9 @@ import { useI18n } from "@/lib/i18n";
 export const Route = createFileRoute("/_authenticated/admin/orders/new")({
   head: () => ({
     meta: [
-      { title: "Новый приказ — ktzapret.kz" },
-      { name: "description", content: "Добавление нового приказа или ограничения в базу ktzapret.kz." },
-      { property: "og:title", content: "Новый приказ — ktzapret.kz" },
+      { title: "Новый приказ — QTZapret.kz" },
+      { name: "description", content: "Добавление нового приказа или ограничения в базу QTZapret.kz." },
+      { property: "og:title", content: "Новый приказ — QTZapret.kz" },
       { property: "og:description", content: "Форма добавления приказа КТЖ." },
     ],
   }),

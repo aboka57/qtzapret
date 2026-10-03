@@ -1,4 +1,5 @@
 import { Share2 } from "lucide-react";
+import QRCode from "qrcode";
 import { useState, type MouseEvent } from "react";
 import { toast } from "sonner";
 
@@ -58,6 +59,7 @@ async function renderCard(o: Order): Promise<Blob | null> {
   canvas.height = H;
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
+  const orderUrl = `${window.location.origin}/orders/${o.id}`;
 
   // background + aurora
   ctx.fillStyle = C.bg;
@@ -132,6 +134,21 @@ async function renderCard(o: Order): Promise<Blob | null> {
   ctx.fillText(validityText(o, "ru"), x, y, maxW);
   y += 60;
 
+  if (o.full_text && y < py + ph - 330) {
+    ctx.font = "bold 28px Manrope, sans-serif";
+    ctx.fillStyle = C.primary;
+    ctx.fillText("ТЕКСТ ПРИКАЗА", x, y);
+    y += 42;
+    ctx.font = "27px Manrope, sans-serif";
+    ctx.fillStyle = C.pale;
+    const availableLines = Math.max(2, Math.floor((py + ph - 330 - y) / 37));
+    for (const l of wrap(ctx, o.full_text, maxW, availableLines)) {
+      ctx.fillText(l, x, y);
+      y += 37;
+    }
+    y += 24;
+  }
+
   const rows: [string, string[]][] = [
     ["Станции", [...o.stations_to, ...o.stations_any]],
     ["Груз", o.cargo_names],
@@ -153,10 +170,28 @@ async function renderCard(o: Order): Promise<Blob | null> {
     y += 20;
   }
 
+  const qrDataUrl = await QRCode.toDataURL(orderUrl, {
+    width: 180,
+    margin: 2,
+    color: { dark: C.bg, light: C.pale },
+  });
+  const qr = await loadImage(qrDataUrl);
+  if (qr) {
+    ctx.fillStyle = C.pale;
+    ctx.beginPath();
+    ctx.roundRect(W - 250, H - 270, 190, 190, 16);
+    ctx.fill();
+    ctx.drawImage(qr, W - 245, H - 265, 180, 180);
+    ctx.font = "22px Manrope, sans-serif";
+    ctx.fillStyle = C.baby;
+    ctx.textAlign = "right";
+    ctx.fillText("Открыть приказ", W - 60, H - 50);
+  }
+
   ctx.font = "26px 'JetBrains Mono', monospace";
   ctx.fillStyle = "rgba(200,224,244,0.6)";
-  ctx.textAlign = "center";
-  ctx.fillText("Сверяйтесь с полным текстом приказа · QTZapret.kz", W / 2, H - 50);
+  ctx.textAlign = "left";
+  ctx.fillText("QTZapret.kz", 60, H - 50);
 
   return new Promise((resolve) => canvas.toBlob((b) => resolve(b), "image/png"));
 }

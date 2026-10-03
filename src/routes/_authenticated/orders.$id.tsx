@@ -14,9 +14,9 @@ import { fetchAttachments, fetchOrder, fetchOrderHistory } from "@/lib/orders";
 export const Route = createFileRoute("/_authenticated/orders/$id")({
   head: () => ({
     meta: [
-      { title: "Приказ — ktzapret.kz" },
+      { title: "Приказ — QTZapret.kz" },
       { name: "description", content: "Карточка приказа КТЖ: условия, исключения, срок действия и документы." },
-      { property: "og:title", content: "Приказ — ktzapret.kz" },
+      { property: "og:title", content: "Приказ — QTZapret.kz" },
       { property: "og:description", content: "Полные условия приказа и прикреплённые документы." },
     ],
   }),

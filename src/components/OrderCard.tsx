@@ -98,6 +98,12 @@ export function OrderCard({ order, compact }: { order: Order; compact?: boolean 
               <span className="text-foreground">{order.issued_by}</span>
             </div>
           )}
+          {order.notes && (
+            <div className="pt-2 text-sm whitespace-pre-wrap text-foreground">
+              <span className="text-xs text-muted-foreground">{t("notes")}: </span>
+              {order.notes}
+            </div>
+          )}
         </div>
       )}
 

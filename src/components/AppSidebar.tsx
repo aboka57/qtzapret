@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Archive, ClipboardList, Globe, Home, LayoutDashboard, ScanSearch, Shield, Users } from "lucide-react";
+import { Archive, ClipboardList, Globe, Home, ScanSearch, Shield, Users } from "lucide-react";
 
 import { LOGO_URL, Logo } from "@/components/Logo";
 
@@ -30,7 +30,6 @@ export function AppSidebar() {
     { to: "/", label: "Главная", icon: Home },
     { to: "/check", label: t("nav_check"), icon: ScanSearch },
     { to: "/general", label: "Общие ограничения", icon: Globe },
-    { to: "/dashboard", label: t("nav_dashboard"), icon: LayoutDashboard },
     { to: "/orders", label: t("nav_orders"), icon: ClipboardList },
     { to: "/archive", label: t("nav_archive"), icon: Archive },
   ];

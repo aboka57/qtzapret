@@ -9,9 +9,9 @@ import { fetchActorLog, fetchAppUsers } from "@/lib/orders";
 export const Route = createFileRoute("/_authenticated/admin/users/$id")({
   head: () => ({
     meta: [
-      { title: "Действия администратора — ktzapret.kz" },
+      { title: "Действия администратора — QTZapret.kz" },
       { name: "description", content: "История действий администратора в базе приказов КТЖ." },
-      { property: "og:title", content: "Действия администратора — ktzapret.kz" },
+      { property: "og:title", content: "Действия администратора — QTZapret.kz" },
       { property: "og:description", content: "Журнал создания, изменения и удаления приказов." },
     ],
   }),

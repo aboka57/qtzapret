@@ -1,20 +1,22 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { Archive, ClipboardList, Lock, LogIn, ScanSearch, ShieldCheck } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { Archive, ClipboardList, LogIn, ScanSearch, ShieldCheck } from "lucide-react";
+import { useState } from "react";
 
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "ktzapret.kz — база приказов и ограничений КТЖ" },
+      { title: "QTZapret.kz — база приказов и ограничений КТЖ" },
       {
         name: "description",
         content:
           "Внутренняя база приказов КТЖ: за секунды проверьте, есть ли запрет, разрешение или нужно согласование по станции, вагону и грузу.",
       },
-      { property: "og:title", content: "ktzapret.kz — база приказов и ограничений КТЖ" },
+      { property: "og:title", content: "QTZapret.kz — база приказов и ограничений КТЖ" },
       {
         property: "og:description",
         content: "Проверка запретов, разрешений и согласований по приказам КТЖ.",
@@ -51,6 +53,19 @@ const SECTIONS = [
 
 function LandingPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const [number, setNumber] = useState("");
+  const [station, setStation] = useState("");
+
+  const openQuickSearch = () => {
+    const search = { number: number.trim(), station: station.trim() };
+    if (!user) {
+      window.sessionStorage.setItem("qtz-quick-search", JSON.stringify(search));
+      void navigate({ to: "/auth", search: { redirect: "/check" } });
+      return;
+    }
+    void navigate({ to: "/check", search });
+  };
 
   return (
     <div className="min-h-screen">
@@ -84,32 +99,31 @@ function LandingPage() {
             груз к перевозке или сделать переадресовку — и прочитайте сам приказ целиком.
           </p>
 
-          <div className="mt-8 max-w-xl space-y-3">
-            {user ? (
-              <Button asChild size="lg" className="press w-full glow-ring">
-                <Link to="/check">
-                  <ScanSearch className="mr-2 h-5 w-5" />
-                  Проверить ограничение
-                </Link>
-              </Button>
-            ) : (
-              <>
-                <Button size="lg" disabled className="w-full opacity-70">
-                  <Lock className="mr-2 h-5 w-5" />
-                  Проверить ограничение
-                </Button>
-                <p className="text-center text-xs text-muted-foreground">
-                  Сначала авторизуйтесь — проверка доступна работникам КТЖ.
-                </p>
-                <Button asChild variant="outline" size="lg" className="press w-full border-primary/50">
-                  <Link to="/auth" search={{ redirect: "/check" }}>
-                    <LogIn className="mr-2 h-5 w-5" />
-                    Войти
-                  </Link>
-                </Button>
-              </>
+          <form
+            className="mt-8 max-w-2xl space-y-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              openQuickSearch();
+            }}
+          >
+            <p className="font-mono text-xs font-semibold text-baby-blue">БЫСТРЫЙ ПОИСК</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Input value={number} onChange={(e) => setNumber(e.target.value)} placeholder="Номер приказа" />
+              <Input value={station} onChange={(e) => setStation(e.target.value)} placeholder="Станция назначения" />
+            </div>
+            <Button type="submit" size="lg" className="press w-full glow-ring">
+              <ScanSearch className="mr-2 h-5 w-5" />
+              Найти ограничение
+            </Button>
+            {!user && (
+              <p className="text-center text-xs text-muted-foreground">
+                После нажатия потребуется вход сотрудника КТЖ.
+              </p>
             )}
-          </div>
+            <Button asChild variant="outline" size="sm" className="press w-full border-primary/50">
+              <Link to="/check">Открыть полную проверку ограничений</Link>
+            </Button>
+          </form>
         </section>
 
         <section className="mt-10 grid gap-4 sm:grid-cols-2">
@@ -131,7 +145,7 @@ function LandingPage() {
       </main>
 
       <footer className="border-t border-border py-6 text-center text-xs text-muted-foreground">
-        ktzapret.kz — внутренняя база приказов и ограничений КТЖ
+        QTZapret.kz — внутренняя база приказов и ограничений КТЖ
       </footer>
     </div>
   );
