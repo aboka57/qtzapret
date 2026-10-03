@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { AlertTriangle, Ban, CheckCircle2, Info, Layers, ShieldQuestion } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { DatePicker } from "@/components/DatePicker";
 import { OrderCarousel } from "@/components/OrderCarousel";
@@ -17,6 +17,10 @@ import { useI18n } from "@/lib/i18n";
 import { checkRestrictions, fetchReference, type Order } from "@/lib/orders";
 
 export const Route = createFileRoute("/_authenticated/check")({
+  validateSearch: (search: Record<string, unknown>): { number: string; station: string } => ({
+    number: typeof search["number"] === "string" ? search["number"] : "",
+    station: typeof search["station"] === "string" ? search["station"] : "",
+  }),
   head: () => ({
     meta: [
       { title: "Полная проверка ограничений — QTZapret.kz" },
@@ -102,7 +106,8 @@ function ResultBanner({ kind, count }: { kind: ResultKind; count: number }) {
 
 function CheckPage() {
   const { t, lang } = useI18n();
-  const [form, setForm] = useState({ ...EMPTY });
+  const search = Route.useSearch();
+  const [form, setForm] = useState({ ...EMPTY, number: search.number, station_to: search.station });
   const [result, setResult] = useState<Order[] | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -115,6 +120,22 @@ function CheckPage() {
 
   const recentStations = useRecentSearches("station");
   const recentNumbers = useRecentSearches("number");
+
+  useEffect(() => {
+    const saved = window.sessionStorage.getItem("qtz-quick-search");
+    if (!saved) return;
+    window.sessionStorage.removeItem("qtz-quick-search");
+    try {
+      const parsed = JSON.parse(saved) as { number?: unknown; station?: unknown };
+      setForm((current) => ({
+        ...current,
+        number: typeof parsed.number === "string" ? parsed.number : current.number,
+        station_to: typeof parsed.station === "string" ? parsed.station : current.station_to,
+      }));
+    } catch {
+      // Ignore invalid browser history data.
+    }
+  }, []);
 
   const set = (key: keyof typeof EMPTY) => (v: string) => setForm((f) => ({ ...f, [key]: v }));
 

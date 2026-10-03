@@ -58,12 +58,13 @@ function LandingPage() {
   const [station, setStation] = useState("");
 
   const openQuickSearch = () => {
-    const target = `/check?number=${encodeURIComponent(number.trim())}&station=${encodeURIComponent(station.trim())}`;
+    const search = { number: number.trim(), station: station.trim() };
     if (!user) {
+      window.sessionStorage.setItem("qtz-quick-search", JSON.stringify(search));
       void navigate({ to: "/auth", search: { redirect: "/check" } });
       return;
     }
-    window.location.href = target;
+    void navigate({ to: "/check", search });
   };
 
   return (
@@ -123,7 +124,6 @@ function LandingPage() {
               <Link to="/check">Открыть полную проверку ограничений</Link>
             </Button>
           </form>
-          </div>
         </section>
 
         <section className="mt-10 grid gap-4 sm:grid-cols-2">
