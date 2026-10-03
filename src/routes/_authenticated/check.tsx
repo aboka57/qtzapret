@@ -17,9 +17,9 @@ import { useI18n } from "@/lib/i18n";
 import { checkRestrictions, fetchReference, type Order } from "@/lib/orders";
 
 export const Route = createFileRoute("/_authenticated/check")({
-  validateSearch: (search: Record<string, unknown>): { number: string; station: string } => ({
-    number: typeof search["number"] === "string" ? search["number"] : "",
-    station: typeof search["station"] === "string" ? search["station"] : "",
+  validateSearch: (search: Record<string, unknown>): { number?: string; station?: string } => ({
+    ...(typeof search["number"] === "string" && search["number"] ? { number: search["number"] } : {}),
+    ...(typeof search["station"] === "string" && search["station"] ? { station: search["station"] } : {}),
   }),
   head: () => ({
     meta: [
@@ -107,7 +107,11 @@ function ResultBanner({ kind, count }: { kind: ResultKind; count: number }) {
 function CheckPage() {
   const { t, lang } = useI18n();
   const search = Route.useSearch();
-  const [form, setForm] = useState({ ...EMPTY, number: search.number, station_to: search.station });
+  const [form, setForm] = useState({
+    ...EMPTY,
+    number: search.number ?? "",
+    station_to: search.station ?? "",
+  });
   const [result, setResult] = useState<Order[] | null>(null);
   const [busy, setBusy] = useState(false);
 
