@@ -14,9 +14,9 @@ import { fetchOrders } from "@/lib/orders";
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
-      { title: "Главная — ktzapret.kz" },
+      { title: "Обзор — QTZapret.kz" },
       { name: "description", content: "Сводка действующих запретов, разрешений и согласований по приказам КТЖ." },
-      { property: "og:title", content: "Главная — ktzapret.kz" },
+      { property: "og:title", content: "Обзор — QTZapret.kz" },
       { property: "og:description", content: "Сводка действующих ограничений КТЖ." },
     ],
   }),

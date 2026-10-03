@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import type { Lang } from "./domain";
 
 const DICT = {
-  appName: { ru: "ktzapret.kz", kz: "ktzapret.kz" },
+  appName: { ru: "QTZapret.kz", kz: "QTZapret.kz" },
   tagline: {
     ru: "Внутренняя база приказов и ограничений КТЖ",
     kz: "ҚТЖ бұйрықтары мен шектеулерінің ішкі базасы",
@@ -11,8 +11,8 @@ const DICT = {
   signIn: { ru: "Войти через Google", kz: "Google арқылы кіру" },
   signOut: { ru: "Выйти", kz: "Шығу" },
   openSystem: { ru: "Открыть систему", kz: "Жүйені ашу" },
-  nav_dashboard: { ru: "Главная", kz: "Басты бет" },
-  nav_check: { ru: "Проверить ограничение", kz: "Шектеуді тексеру" },
+  nav_dashboard: { ru: "Обзор", kz: "Шолу" },
+  nav_check: { ru: "Полная проверка ограничений", kz: "Шектеулерді толық тексеру" },
   nav_orders: { ru: "Реестр приказов", kz: "Бұйрықтар тізілімі" },
   nav_archive: { ru: "Архив", kz: "Мұрағат" },
   nav_admin: { ru: "Администрирование", kz: "Әкімшілік" },

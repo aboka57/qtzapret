@@ -89,7 +89,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </main>
 
           <footer className="border-t border-border py-5 text-center text-xs text-muted-foreground">
-            ktzapret.kz — внутренняя база приказов и ограничений КТЖ
+            QTZapret.kz — внутренняя база приказов и ограничений КТЖ
           </footer>
         </SidebarInset>
       </div>

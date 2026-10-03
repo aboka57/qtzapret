@@ -63,9 +63,9 @@ export const Route = createFileRoute("/_authenticated/orders/")({
   }),
   head: () => ({
     meta: [
-      { title: "Реестр приказов — ktzapret.kz" },
+      { title: "Реестр приказов — QTZapret.kz" },
       { name: "description", content: "Полный реестр действующих приказов и ограничений КТЖ с поиском и сортировкой." },
-      { property: "og:title", content: "Реестр приказов — ktzapret.kz" },
+      { property: "og:title", content: "Реестр приказов — QTZapret.kz" },
       { property: "og:description", content: "Действующие приказы КТЖ с фильтрами и сортировкой." },
     ],
   }),

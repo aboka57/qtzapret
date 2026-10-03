@@ -9,10 +9,10 @@ import { fetchOrder } from "@/lib/orders";
 export const Route = createFileRoute("/_authenticated/admin/orders/$id/edit")({
   head: () => ({
     meta: [
-      { title: "Редактирование приказа — ktzapret.kz" },
+      { title: "Редактирование приказа — QTZapret.kz" },
       { name: "description", content: "Изменение условий, срока действия и документов приказа КТЖ." },
-      { property: "og:title", content: "Редактирование приказа — ktzapret.kz" },
-      { property: "og:description", content: "Форма редактирования приказа ktzapret.kz." },
+      { property: "og:title", content: "Редактирование приказа — QTZapret.kz" },
+      { property: "og:description", content: "Форма редактирования приказа QTZapret.kz." },
     ],
   }),
   component: EditOrderPage,

@@ -19,12 +19,12 @@ export const Route = createFileRoute("/auth")({
   },
   head: () => ({
     meta: [
-      { title: "Вход — ktzapret.kz" },
+      { title: "Вход — QTZapret.kz" },
       {
         name: "description",
-        content: "Вход в базу приказов и ограничений КТЖ ktzapret.kz через корпоративный аккаунт Google.",
+        content: "Вход в базу приказов и ограничений КТЖ QTZapret.kz через корпоративный аккаунт Google.",
       },
-      { property: "og:title", content: "Вход — ktzapret.kz" },
+      { property: "og:title", content: "Вход — QTZapret.kz" },
       { property: "og:description", content: "Доступ к внутренней базе приказов КТЖ." },
     ],
   }),

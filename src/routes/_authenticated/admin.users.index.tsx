@@ -13,9 +13,9 @@ import { fetchAppUsers, setUserRole } from "@/lib/orders";
 export const Route = createFileRoute("/_authenticated/admin/users/")({
   head: () => ({
     meta: [
-      { title: "Пользователи — ktzapret.kz" },
+      { title: "Пользователи — QTZapret.kz" },
       { name: "description", content: "Управление администраторами базы приказов КТЖ." },
-      { property: "og:title", content: "Пользователи — ktzapret.kz" },
+      { property: "og:title", content: "Пользователи — QTZapret.kz" },
       { property: "og:description", content: "Назначение и снятие прав администратора." },
     ],
   }),

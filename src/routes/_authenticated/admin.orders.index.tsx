@@ -14,10 +14,10 @@ import { fetchAllOrders, logAction } from "@/lib/orders";
 export const Route = createFileRoute("/_authenticated/admin/orders/")({
   head: () => ({
     meta: [
-      { title: "Управление приказами — ktzapret.kz" },
+      { title: "Управление приказами — QTZapret.kz" },
       { name: "description", content: "Панель администратора: добавление, редактирование и архивация приказов КТЖ." },
-      { property: "og:title", content: "Управление приказами — ktzapret.kz" },
-      { property: "og:description", content: "Администрирование базы приказов ktzapret.kz." },
+      { property: "og:title", content: "Управление приказами — QTZapret.kz" },
+      { property: "og:description", content: "Администрирование базы приказов QTZapret.kz." },
     ],
   }),
   component: AdminOrders,

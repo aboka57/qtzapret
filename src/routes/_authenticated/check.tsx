@@ -19,13 +19,13 @@ import { checkRestrictions, fetchReference, type Order } from "@/lib/orders";
 export const Route = createFileRoute("/_authenticated/check")({
   head: () => ({
     meta: [
-      { title: "Проверка ограничений — QTZapret.kz" },
+      { title: "Полная проверка ограничений — QTZapret.kz" },
       {
         name: "description",
         content:
           "Проверка запретов, разрешений и согласований по станции, роду вагона, грузу и виду операции в базе приказов КТЖ.",
       },
-      { property: "og:title", content: "Проверка ограничений — QTZapret.kz" },
+      { property: "og:title", content: "Полная проверка ограничений — QTZapret.kz" },
       { property: "og:description", content: "Проверьте, есть ли запрет или требуется согласование." },
     ],
   }),
