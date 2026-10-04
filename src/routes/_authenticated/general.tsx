@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { OrderCard } from "@/components/OrderCard";
 import { RecentChips } from "@/components/RecentChips";
 import { TrainLoaderMini } from "@/components/TrainLoader";
+import { StaggerItem, StaggerList } from "@/components/PageTransition";
 import { Input } from "@/components/ui/input";
 import { useRecentSearches } from "@/hooks/useRecentSearches";
 import { fetchOrders, hasStation } from "@/lib/orders";
@@ -75,11 +76,11 @@ function GeneralPage() {
       {!isLoading && list.length === 0 && (
         <p className="glass rounded-xl p-6 text-center text-sm text-muted-foreground">Ничего не найдено</p>
       )}
-      <div className="space-y-3">
+      <StaggerList>
         {list.map((o) => (
-          <OrderCard key={o.id} order={o} />
+          <StaggerItem key={o.id}><OrderCard order={o} /></StaggerItem>
         ))}
-      </div>
+      </StaggerList>
     </div>
   );
 }

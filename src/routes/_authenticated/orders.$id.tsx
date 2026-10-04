@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Download, FileText, Pencil } from "lucide-react";
 
 import { OrderCard } from "@/components/OrderCard";
+import { TrainLoader } from "@/components/TrainLoader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/hooks/useAuth";
@@ -43,7 +44,7 @@ function OrderDetail() {
     if (data?.signedUrl) window.open(data.signedUrl, "_blank", "noopener");
   };
 
-  if (isLoading) return <p className="text-sm text-muted-foreground">{t("loading")}</p>;
+  if (isLoading) return <TrainLoader label="подаём приказ на платформу…" className="py-10" />;
   if (!order) return <p className="text-sm text-muted-foreground">{t("nothingFound")}</p>;
 
   return (

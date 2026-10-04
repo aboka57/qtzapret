@@ -229,7 +229,7 @@ function CheckPage() {
             >
               {t("reset")}
             </Button>
-            {busy && <TrainLoaderMini label="проверяем…" />}
+            {busy && <TrainLoaderMini label="состав проверяет маршрут…" />}
           </div>
         </CardContent>
       </Card>

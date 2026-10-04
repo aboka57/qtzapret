@@ -48,7 +48,7 @@ export function OrderCard({ order, compact }: { order: Order; compact?: boolean 
         if (e.key === "Enter") void navigate({ to: "/orders/$id", params: { id: order.id } });
       }}
       title={t("open")}
-      className="panel cursor-pointer rounded-xl p-4 transition-all duration-200 hover:translate-y-[-1px] hover:border-primary/60 hover:shadow-[0_0_24px_-8px_rgba(80,138,168,0.7)]"
+      className="panel rail-card cursor-pointer rounded-xl p-4 transition-all duration-200 hover:-translate-y-px hover:border-primary/60 hover:shadow-[0_0_24px_-8px_var(--primary)] active:translate-x-0.5"
     >
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-mono text-sm font-bold text-primary">№ {order.number}</span>

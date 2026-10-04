@@ -4,9 +4,8 @@ function Train({ scale = 1 }: { scale?: number }) {
   const h = 10 * scale;
   return (
     <span className="train-run inline-flex items-end gap-1" style={{ height: h * 1.8 }}>
-      {/* locomotive */}
       <span
-        className="chrome rounded-sm"
+        className="chrome relative rounded-sm after:absolute after:right-1 after:top-1 after:h-1 after:w-1 after:rounded-full after:bg-permit after:content-[''] after:signal-live"
         style={{ width: h * 2, height: h * 1.4, display: "inline-block" }}
       />
       {[0, 1, 2].map((i) => (
@@ -52,4 +51,9 @@ export function FullscreenTrainLoader({ label }: { label?: string | undefined })
       <TrainLoader label={label} />
     </div>
   );
+}
+
+export function RouteRailProgress({ active }: { active: boolean }) {
+  if (!active) return null;
+  return <div className="rail-route-progress" role="progressbar" aria-label="Переход на следующую страницу" />;
 }
