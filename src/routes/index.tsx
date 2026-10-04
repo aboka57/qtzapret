@@ -6,6 +6,7 @@ import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
+import { PageTransition, StaggerItem, StaggerList } from "@/components/PageTransition";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -87,6 +88,7 @@ function LandingPage() {
         </div>
       </header>
 
+      <PageTransition routeKey="home">
       <main className="mx-auto max-w-6xl px-4 py-12">
         <section className="panel relative overflow-hidden rounded-2xl p-8 sm:p-12">
           <div className="sheen pointer-events-none absolute inset-0 rounded-2xl" />
@@ -126,23 +128,28 @@ function LandingPage() {
           </form>
         </section>
 
+        <StaggerList>
         <section className="mt-10 grid gap-4 sm:grid-cols-2">
           {SECTIONS.map((s) => (
-            <article key={s.title} className="glass rounded-xl p-5">
+            <StaggerItem key={s.title}>
+            <article className="glass rail-card h-full rounded-xl p-5 transition-transform duration-200 hover:-translate-y-1">
               <span className="chrome mb-3 inline-flex h-10 w-10 items-center justify-center rounded-lg text-primary">
                 <s.icon className="h-5 w-5" />
               </span>
               <h2 className="text-base font-semibold text-foreground">{s.title}</h2>
               <p className="mt-1 text-sm text-muted-foreground">{s.text}</p>
             </article>
+            </StaggerItem>
           ))}
         </section>
+        </StaggerList>
 
         <section className="glass mt-10 rounded-xl p-5 text-xs text-muted-foreground">
           Отсутствие приказа в базе не является гарантией отсутствия ограничений за её пределами.
           Всегда сверяйтесь с полным текстом приказа.
         </section>
       </main>
+      </PageTransition>
 
       <footer className="border-t border-border py-6 text-center text-xs text-muted-foreground">
         QTZapret.kz — внутренняя база приказов и ограничений КТЖ

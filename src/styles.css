@@ -238,6 +238,44 @@
   }
 }
 
+@keyframes route-rail-pass {
+  0% { transform: translateX(-105%); }
+  55% { transform: translateX(15%); }
+  100% { transform: translateX(105%); }
+}
+
+@keyframes sleeper-flow {
+  from { background-position: 0 0; }
+  to { background-position: 32px 0; }
+}
+
+@keyframes carriage-couple {
+  0% { opacity: 0; transform: translateX(18px); }
+  65% { opacity: 1; transform: translateX(-2px); }
+  82% { transform: translateX(1px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes signal-pulse {
+  0%, 100% { opacity: 0.55; box-shadow: 0 0 0 0 color-mix(in oklab, var(--permit) 30%, transparent); }
+  50% { opacity: 1; box-shadow: 0 0 14px 2px color-mix(in oklab, var(--permit) 42%, transparent); }
+}
+
+@keyframes rail-focus {
+  from { background-position: 0 100%; }
+  to { background-position: 32px 100%; }
+}
+
+@keyframes wheel-chug {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.5px); }
+}
+
+@keyframes points-switch {
+  0% { transform: scaleX(0); transform-origin: left; }
+  100% { transform: scaleX(1); transform-origin: left; }
+}
+
 @keyframes shake-x {
   0%,
   100% {
@@ -359,6 +397,9 @@
   &:active {
     transform: translateY(1px) scale(0.985);
   }
+  &:hover svg {
+    animation: wheel-chug 360ms ease-in-out 2;
+  }
 }
 
 @utility anim-stamp {
@@ -389,6 +430,100 @@
 
 @utility train-run {
   animation: train-run 1.9s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@utility rail-route-enter {
+  animation: carriage-couple 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@utility rail-card {
+  position: relative;
+  overflow: hidden;
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--primary) 0 12px, transparent 12px 22px);
+    opacity: 0;
+    transform: scaleX(0.2);
+    transition: opacity 220ms ease, transform 360ms ease;
+  }
+  &:hover::after,
+  &:focus-visible::after {
+    opacity: 0.8;
+    transform: scaleX(1);
+    animation: sleeper-flow 700ms linear infinite;
+  }
+}
+
+@utility rail-control {
+  background-image: repeating-linear-gradient(90deg, transparent 0 14px, color-mix(in oklab, var(--primary) 34%, transparent) 14px 16px);
+  background-repeat: repeat-x;
+  background-size: 32px 1px;
+  background-position: 0 100%;
+  &:focus-visible,
+  &:focus-within {
+    animation: rail-focus 650ms linear infinite;
+  }
+}
+
+@utility signal-live {
+  animation: signal-pulse 1.6s ease-in-out infinite;
+}
+
+@utility couple-in {
+  animation: carriage-couple 440ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.rail-route-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  height: 4px;
+  overflow: hidden;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg, color-mix(in oklab, var(--primary) 28%, transparent) 0 10px, transparent 10px 18px);
+}
+
+.rail-route-progress::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 58%;
+  background: linear-gradient(90deg, transparent, var(--baby-blue), var(--primary), transparent);
+  filter: drop-shadow(0 0 7px var(--primary));
+  animation: route-rail-pass 900ms cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.rail-route-progress::after {
+  content: "";
+  position: absolute;
+  right: 18%;
+  top: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--permit);
+  animation: signal-pulse 900ms ease-in-out infinite;
+}
+
+button:not(:disabled), a[href], [role="link"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+input, select, textarea {
+  background-image: repeating-linear-gradient(90deg, transparent 0 14px, color-mix(in oklab, var(--primary) 30%, transparent) 14px 16px);
+  background-repeat: repeat-x;
+  background-size: 32px 1px;
+  background-position: 0 100%;
+}
+
+input:focus, select:focus, textarea:focus {
+  animation: rail-focus 650ms linear infinite;
 }
 
 @utility sheen {

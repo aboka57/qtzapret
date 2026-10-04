@@ -2,6 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { OrderCard } from "@/components/OrderCard";
+import { StaggerItem, StaggerList } from "@/components/PageTransition";
+import { TrainLoader } from "@/components/TrainLoader";
 import { useI18n } from "@/lib/i18n";
 import { fetchOrders } from "@/lib/orders";
 
@@ -30,17 +32,17 @@ function ArchivePage() {
         <h1 className="text-lg font-semibold text-foreground">{t("nav_archive")}</h1>
         <p className="mt-1 text-xs text-muted-foreground">{t("archiveNote")}</p>
       </div>
-      {isLoading && <p className="text-sm text-muted-foreground">{t("loading")}</p>}
+      {isLoading && <TrainLoader label="подаём архивный состав…" className="py-10" />}
       {!isLoading && orders.length === 0 && (
         <p className="rounded-xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
           {t("nothingFound")}
         </p>
       )}
-      <div className="space-y-3">
+      <StaggerList>
         {orders.map((o) => (
-          <OrderCard key={o.id} order={o} />
+          <StaggerItem key={o.id}><OrderCard order={o} /></StaggerItem>
         ))}
-      </div>
+      </StaggerList>
     </div>
   );
 }

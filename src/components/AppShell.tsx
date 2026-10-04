@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { AppSidebar } from "@/components/AppSidebar";
 import { Logo } from "@/components/Logo";
 import { PageTransition } from "@/components/PageTransition";
+import { RouteRailProgress } from "@/components/TrainLoader";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -44,13 +45,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const { user, role } = useAuth();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const navigating = useRouterState({ select: (s) => s.status === "pending" });
 
   return (
     <SidebarProvider>
+      <RouteRailProgress active={navigating} />
       <div className="flex min-h-screen w-full">
         <AppSidebar />
         <SidebarInset className="bg-transparent">
-          <header className="glass sticky top-0 z-40 flex h-14 items-center gap-2 px-3">
+          <header className="glass sticky top-0 z-40 flex h-14 items-center gap-2 px-3 transition-shadow duration-300 has-[button:active]:shadow-[0_0_24px_-8px_var(--primary)]">
             <SidebarTrigger className="press text-foreground" />
             <Logo className="h-7 sm:h-8" />
             <div className="ml-auto flex items-center gap-2">
