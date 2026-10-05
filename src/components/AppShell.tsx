@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 import { AppSidebar } from "@/components/AppSidebar";
 import { Logo } from "@/components/Logo";
 import { PageTransition } from "@/components/PageTransition";
-import { RouteRailProgress } from "@/components/TrainLoader";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -45,11 +44,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const { user, role } = useAuth();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const navigating = useRouterState({ select: (s) => s.status === "pending" });
 
   return (
     <SidebarProvider>
-      <RouteRailProgress active={navigating} />
       <div className="flex min-h-screen w-full">
         <AppSidebar />
         <SidebarInset className="bg-transparent">
