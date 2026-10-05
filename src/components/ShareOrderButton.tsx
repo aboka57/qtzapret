@@ -233,7 +233,7 @@ export function ShareOrderButton({ order }: { order: Order }) {
       onClick={share}
       disabled={busy}
       aria-label="Поделиться"
-      className="press inline-flex items-center gap-1 rounded-md border border-border bg-secondary/40 px-2 py-1 text-[11px] text-foreground transition-colors hover:border-primary hover:text-primary disabled:opacity-60"
+      className="press rail-card inline-flex items-center gap-1 rounded-md border border-border bg-secondary/40 px-2 py-1 text-[11px] text-foreground transition-colors hover:border-primary hover:text-primary disabled:opacity-60"
     >
       <Share2 className="h-3.5 w-3.5" />
       {busy ? "…" : "Поделиться"}

@@ -49,10 +49,10 @@ export function AppSidebar() {
             <Link
               to={item.to}
               onClick={() => setOpenMobile(false)}
-              className="press relative flex items-center gap-2 data-[active=true]:text-primary-foreground"
+              className="press rail-card relative flex items-center gap-2 data-[active=true]:text-primary-foreground"
             >
               {isActive(item.to) && (
-                <span className="absolute top-1 bottom-1 -left-2 w-1 rounded-full bg-primary shadow-[0_0_12px_2px_rgba(80,138,168,0.7)]" />
+                <span className="signal-live absolute top-1 bottom-1 -left-2 w-1 rounded-full bg-primary shadow-[0_0_12px_2px_var(--primary)]" />
               )}
               <item.icon className="h-4 w-4 shrink-0" />
               {!collapsed && <span className="truncate">{item.label}</span>}

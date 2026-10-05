@@ -4,6 +4,7 @@ import { Ban, CheckCircle2, ClipboardList, Search, ShieldQuestion } from "lucide
 import { useState } from "react";
 
 import { KindBadge } from "@/components/StatusBadge";
+import { StaggerItem, StaggerList } from "@/components/PageTransition";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -72,9 +73,11 @@ function Dashboard() {
         </form>
       </section>
 
+      <StaggerList>
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((c) => (
-          <Card key={c.label}>
+          <StaggerItem key={c.label}>
+          <Card className="rail-card h-full transition-transform hover:-translate-y-1">
             <CardContent className="flex items-center gap-3 p-4">
               <span className={`flex h-10 w-10 items-center justify-center rounded-lg ${c.cls}`}>
                 <c.icon className="h-5 w-5" />
@@ -85,8 +88,10 @@ function Dashboard() {
               </div>
             </CardContent>
           </Card>
+          </StaggerItem>
         ))}
       </section>
+      </StaggerList>
 
     </div>
   );

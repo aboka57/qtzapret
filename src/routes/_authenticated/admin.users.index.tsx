@@ -4,6 +4,7 @@ import { ShieldCheck, ShieldOff, UserRound } from "lucide-react";
 import { toast } from "sonner";
 
 import { TrainLoader } from "@/components/TrainLoader";
+import { StaggerItem, StaggerList } from "@/components/PageTransition";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { formatDate } from "@/lib/domain";
@@ -57,9 +58,10 @@ function UsersPage() {
 
       {isLoading && <TrainLoader label="загружаем пользователей…" className="py-10" />}
 
-      <div className="space-y-2">
+      <StaggerList>
         {users.map((u) => (
-          <div key={u.id} className="panel flex flex-wrap items-center gap-3 rounded-xl p-4">
+          <StaggerItem key={u.id}>
+          <div className="panel rail-card flex flex-wrap items-center gap-3 rounded-xl p-4">
             <span className="chrome flex h-9 w-9 items-center justify-center rounded-full text-primary">
               <UserRound className="h-4 w-4" />
             </span>
@@ -115,8 +117,9 @@ function UsersPage() {
               </div>
             )}
           </div>
+          </StaggerItem>
         ))}
-      </div>
+      </StaggerList>
     </div>
   );
 }

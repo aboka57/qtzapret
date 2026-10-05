@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { OrderForm } from "@/components/OrderForm";
+import { TrainLoader } from "@/components/TrainLoader";
 import { useAuth } from "@/hooks/useAuth";
 import { useI18n } from "@/lib/i18n";
 import { fetchOrder } from "@/lib/orders";
@@ -25,7 +26,7 @@ function EditOrderPage() {
   const { data: order, isLoading } = useQuery({ queryKey: ["order", id], queryFn: () => fetchOrder(id) });
 
   if (!isStaff) return <p className="text-sm text-muted-foreground">{t("noAccess")}</p>;
-  if (isLoading) return <p className="text-sm text-muted-foreground">{t("loading")}</p>;
+  if (isLoading) return <TrainLoader label="подаём приказ на редактирование…" className="py-10" />;
   if (!order) return <p className="text-sm text-muted-foreground">{t("nothingFound")}</p>;
   return <OrderForm order={order} />;
 }

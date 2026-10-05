@@ -4,6 +4,8 @@ import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { KindBadge, StatusBadge } from "@/components/StatusBadge";
+import { StaggerItem, StaggerList } from "@/components/PageTransition";
+import { TrainLoader } from "@/components/TrainLoader";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -55,11 +57,12 @@ function AdminOrders() {
         </Button>
       </div>
 
-      {isLoading && <p className="text-sm text-muted-foreground">{t("loading")}</p>}
+      {isLoading && <TrainLoader label="формируем административный состав…" className="py-10" />}
 
-      <div className="space-y-2">
+      <StaggerList>
         {orders.map((o) => (
-          <div key={o.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card p-3">
+          <StaggerItem key={o.id}>
+          <div className="rail-card flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card p-3 transition-transform hover:translate-x-0.5">
             <span className="font-mono text-sm font-bold text-primary">№ {o.number}</span>
             <span className="text-xs text-muted-foreground">{formatDate(o.order_date)}</span>
             <StatusBadge status={o.status} lang={lang} />
@@ -78,8 +81,9 @@ function AdminOrders() {
               </Button>
             )}
           </div>
+          </StaggerItem>
         ))}
-      </div>
+      </StaggerList>
     </div>
   );
 }
