@@ -415,13 +415,14 @@ export function OrderForm({ order }: { order?: Order | null }) {
                 e.target.value = "";
               }}
             />
+            {uploading ? <p className="mt-2 font-mono text-xs text-primary signal-live">документ следует по маршруту…</p> : null}
           </CardContent>
         </Card>
       )}
 
       <div className="flex gap-2">
         <Button onClick={save} disabled={busy}>
-          {t("save")}
+          {busy ? "Сохраняем состав…" : t("save")}
         </Button>
         <Button variant="outline" onClick={() => void navigate({ to: "/admin/orders" })}>
           {t("cancel")}

@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Generate share-card QR codes in the browser from the canonical `/orders/$id` URL so each shared image opens its exact order.
+- Use one reusable railway-motion system for route transitions, loading, results, lists, and controls; always honor reduced-motion preferences.

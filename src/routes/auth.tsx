@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { lovable } from "@/integrations/lovable/index";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/Logo";
+import { TrainLoaderMini } from "@/components/TrainLoader";
 import { useI18n } from "@/lib/i18n";
 
 const SAFE_PATHS = ["/check", "/general", "/dashboard", "/orders", "/archive", "/admin/orders", "/admin/users"];
@@ -83,7 +84,7 @@ function AuthPage() {
             onClick={signIn}
             disabled={busy}
           >
-            {t("signIn")}
+            {busy ? <TrainLoaderMini label="отправляем на станцию входа…" /> : t("signIn")}
           </Button>
           <p className="flex items-start gap-2 text-xs text-muted-foreground">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-baby-blue" />

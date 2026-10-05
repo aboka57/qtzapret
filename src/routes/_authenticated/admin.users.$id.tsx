@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { TrainLoader } from "@/components/TrainLoader";
+import { StaggerItem, StaggerList } from "@/components/PageTransition";
 import { useAuth } from "@/hooks/useAuth";
 import { useI18n } from "@/lib/i18n";
 import { fetchActorLog, fetchAppUsers } from "@/lib/orders";
@@ -62,9 +63,10 @@ function UserAuditPage() {
         <p className="panel rounded-xl p-6 text-center text-sm text-muted-foreground">Действий пока нет.</p>
       )}
 
-      <div className="space-y-2">
+      <StaggerList>
         {log.map((row) => (
-          <div key={row.id} className="glass rounded-lg px-4 py-3 text-sm">
+          <StaggerItem key={row.id}>
+          <div className="glass rail-card rounded-lg px-4 py-3 text-sm">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-mono text-xs text-baby-blue">
                 {new Date(row.created_at).toLocaleString("ru-RU")}
@@ -77,8 +79,9 @@ function UserAuditPage() {
               ) : null}
             </div>
           </div>
+          </StaggerItem>
         ))}
-      </div>
+      </StaggerList>
     </div>
   );
 }
