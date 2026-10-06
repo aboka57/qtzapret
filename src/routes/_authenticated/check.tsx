@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AlertTriangle, Ban, CheckCircle2, Info, Layers, ShieldQuestion } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { AutocompleteInput } from "@/components/AutocompleteInput";
 import { DatePicker } from "@/components/DatePicker";
 import { OrderCarousel } from "@/components/OrderCarousel";
 import { RecentChips } from "@/components/RecentChips";
@@ -14,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { OPERATIONS, resolveResult, type ResultKind } from "@/lib/domain";
 import { useI18n } from "@/lib/i18n";
-import { checkRestrictions, fetchReference, type Order } from "@/lib/orders";
+import { checkRestrictions, fetchReference, suggestCargos, suggestStations, type Order, type Suggestion } from "@/lib/orders";
 
 export const Route = createFileRoute("/_authenticated/check")({
   validateSearch: (search: Record<string, unknown>): { number?: string; station?: string } => ({
@@ -114,6 +115,7 @@ function CheckPage() {
   });
   const [result, setResult] = useState<Order[] | null>(null);
   const [busy, setBusy] = useState(false);
+  const [didYouMean, setDidYouMean] = useState<Suggestion[]>([]);
 
   const { data: stations = [] } = useQuery({ queryKey: ["ref", "stations"], queryFn: () => fetchReference("stations") });
   const { data: cargos = [] } = useQuery({ queryKey: ["ref", "cargos"], queryFn: () => fetchReference("cargos") });
@@ -145,14 +147,26 @@ function CheckPage() {
 
   const run = async () => {
     setBusy(true);
+    setDidYouMean([]);
     recentStations.add(form.station_to);
     recentNumbers.add(form.number);
     try {
-      setResult(await checkRestrictions(form));
+      const found = await checkRestrictions(form);
+      setResult(found);
+      // Если ничего не найдено — пробуем предложить похожие названия (опечатки).
+      if (found.length === 0) {
+        if (form.station_to.trim().length >= 3) {
+          setDidYouMean(await suggestStations(form.station_to.trim()));
+        } else if (form.cargo.trim().length >= 3) {
+          setDidYouMean(await suggestCargos(form.cargo.trim()));
+        }
+      }
     } finally {
       setBusy(false);
     }
   };
+
+  const highlightTerms = [form.station_to, form.cargo, form.number, form.consignee, form.consignor].filter(Boolean);
 
   const field = (
     key: keyof typeof EMPTY,
