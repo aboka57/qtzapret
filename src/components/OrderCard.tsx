@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 
 import { ShareOrderButton } from "@/components/ShareOrderButton";
+import { HighlightText } from "@/components/Highlight";
 
 import { KindBadge, StatusBadge } from "@/components/StatusBadge";
 import { formatDate, validityText } from "@/lib/domain";
@@ -19,7 +20,7 @@ function Chips({ label, values }: { label: string; values: string[] }) {
   );
 }
 
-export function OrderCard({ order, compact }: { order: Order; compact?: boolean }) {
+export function OrderCard({ order, compact, highlight }: { order: Order; compact?: boolean; highlight?: string[] }) {
   const { t, lang } = useI18n();
   const authorIds = [order.created_by, order.updated_by].filter((v): v is string => !!v);
   const { data: emails = {} } = useQuery({
@@ -62,12 +63,18 @@ export function OrderCard({ order, compact }: { order: Order; compact?: boolean 
         </span>
       </div>
 
-      <h3 className="mt-2 text-base font-semibold text-foreground">{order.title}</h3>
+      <h3 className="mt-2 text-base font-semibold text-foreground">
+        <HighlightText text={order.title} terms={highlight} />
+      </h3>
       <p className="text-xs text-muted-foreground">{validityText(order, lang)}</p>
 
       {!compact && (
         <div className="mt-3 space-y-1">
-          {order.full_text && <p className="text-sm whitespace-pre-line text-foreground">{order.full_text}</p>}
+          {order.full_text && (
+            <p className="text-sm whitespace-pre-line text-foreground">
+              <HighlightText text={order.full_text} terms={highlight} />
+            </p>
+          )}
           <Chips label={t("stationFrom")} values={order.stations_from} />
           <Chips label={t("stationTo")} values={order.stations_to} />
           <Chips label={t("stations")} values={order.stations_any} />
