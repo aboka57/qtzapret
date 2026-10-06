@@ -204,3 +204,73 @@ export async function fetchProfileEmails(ids: (string | null)[]) {
   for (const row of data ?? []) map[row.id] = row.email;
   return map;
 }
+
+export type Suggestion = { name: string; code: string | null };
+
+export async function suggestStations(q: string): Promise<Suggestion[]> {
+  const { data, error } = await supabase.rpc("suggest_stations", { q });
+  if (error) return [];
+  return (data ?? []) as Suggestion[];
+}
+
+export async function suggestCargos(q: string): Promise<Suggestion[]> {
+  const { data, error } = await supabase.rpc("suggest_cargos", { q });
+  if (error) return [];
+  return (data ?? []) as Suggestion[];
+}
+
+export type SiteStats = { active_count: number; last_added: string | null };
+
+export async function fetchSiteStats(): Promise<SiteStats | null> {
+  const { data, error } = await supabase.rpc("site_stats");
+  if (error || !data?.length) return null;
+  return data[0] as SiteStats;
+}
+
+/** Активные приказы, срок которых истекает в ближайшие `days` дней. */
+export async function fetchExpiringOrders(days = 7): Promise<Order[]> {
+  const today = todayISO();
+  const until = new Date();
+  until.setDate(until.getDate() + days);
+  const untilISO = `${until.getFullYear()}-${String(until.getMonth() + 1).padStart(2, "0")}-${String(until.getDate()).padStart(2, "0")}`;
+  const { data, error } = await supabase
+    .from("orders")
+    .select("*")
+    .eq("status", "active")
+    .gte("valid_to", today)
+    .lte("valid_to", untilISO)
+    .order("valid_to");
+  if (error) return [];
+  return data ?? [];
+}
+
+/** Поиск возможных дублей: тот же номер или то же сочетание станция+груз. */
+export async function findDuplicateOrders(params: {
+  number: string;
+  stations_to: string[];
+  cargo_names: string[];
+  excludeId?: string;
+}): Promise<Order[]> {
+  const found = new Map<string, Order>();
+  const num = params.number.trim();
+  if (num) {
+    let q = supabase.from("orders").select("*").eq("status", "active").ilike("number", num);
+    if (params.excludeId) q = q.neq("id", params.excludeId);
+    const { data } = await q.limit(5);
+    for (const o of data ?? []) found.set(o.id, o);
+  }
+  const station = params.stations_to[0]?.trim();
+  const cargo = params.cargo_names[0]?.trim();
+  if (station && cargo) {
+    let q = supabase
+      .from("orders")
+      .select("*")
+      .eq("status", "active")
+      .contains("stations_to", [station])
+      .contains("cargo_names", [cargo]);
+    if (params.excludeId) q = q.neq("id", params.excludeId);
+    const { data } = await q.limit(5);
+    for (const o of data ?? []) found.set(o.id, o);
+  }
+  return Array.from(found.values());
+}

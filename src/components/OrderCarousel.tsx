@@ -5,7 +5,7 @@ import { OrderCard } from "@/components/OrderCard";
 import { Button } from "@/components/ui/button";
 import type { Order } from "@/lib/orders";
 
-export function OrderCarousel({ orders }: { orders: Order[] }) {
+export function OrderCarousel({ orders, highlight }: { orders: Order[]; highlight?: string[] }) {
   const [i, setI] = useState(0);
   if (!orders.length) return null;
   const index = Math.min(i, orders.length - 1);
@@ -38,7 +38,7 @@ export function OrderCarousel({ orders }: { orders: Order[] }) {
           </Button>
         </div>
       )}
-      <OrderCard key={order.id} order={order} />
+      <OrderCard key={order.id} order={order} highlight={highlight} />
     </div>
   );
 }
