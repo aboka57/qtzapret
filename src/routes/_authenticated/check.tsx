@@ -205,8 +205,27 @@ function CheckPage() {
         <CardContent className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {field("number", "Номер приказа", undefined, recentNumbers)}
-            {field("station_to", t("stationTo"), stations.map((s) => s.name), recentStations)}
-            {field("cargo", t("cargo"), cargos.map((c) => c.name))}
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-muted-foreground">{t("stationTo")}</Label>
+              <AutocompleteInput
+                value={form.station_to}
+                onChange={set("station_to")}
+                onEnter={() => void run()}
+                options={stations.map((s) => s.name)}
+                fetchSuggestions={suggestStations}
+              />
+              <RecentChips items={recentStations.items} onPick={set("station_to")} onClear={recentStations.clear} />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-muted-foreground">{t("cargo")}</Label>
+              <AutocompleteInput
+                value={form.cargo}
+                onChange={set("cargo")}
+                onEnter={() => void run()}
+                options={cargos.map((c) => c.name)}
+                fetchSuggestions={suggestCargos}
+              />
+            </div>
             {field("cargo_code", t("cargoCode"), cargos.map((c) => c.code ?? "").filter(Boolean))}
             {field("wagon_kind", t("wagonKind"), wagons.map((w) => w.name))}
             {field("wagon_type", t("wagonType"), wagons.map((w) => w.name))}
@@ -251,7 +270,30 @@ function CheckPage() {
       {result && !busy && (
         <div className="space-y-4">
           <ResultBanner kind={resolveResult(result)} count={result.length} />
-          {result.length > 0 && <OrderCarousel orders={result} />}
+          {result.length === 0 && didYouMean.length > 0 && (
+            <div className="panel rounded-xl border border-border p-4">
+              <p className="text-sm font-medium text-foreground">Возможно, вы имели в виду:</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {didYouMean.map((s) => (
+                  <button
+                    key={s.name}
+                    type="button"
+                    className="press rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs text-foreground hover:bg-primary/20"
+                    onClick={() => {
+                      if (form.station_to.trim()) set("station_to")(s.name);
+                      else set("cargo")(s.name);
+                    }}
+                  >
+                    {s.name}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">
+                Нажмите на вариант, затем повторите проверку. Также посмотрите вкладку «Общие ограничения».
+              </p>
+            </div>
+          )}
+          {result.length > 0 && <OrderCarousel orders={result} highlight={highlightTerms} />}
           {result.length > 0 && (
             <p className="flex items-start gap-2 text-xs text-muted-foreground">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
