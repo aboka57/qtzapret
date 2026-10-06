@@ -3,6 +3,8 @@ import { LogOut } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { AppSidebar } from "@/components/AppSidebar";
+import { CommandPalette } from "@/components/CommandPalette";
+import { ExpiryBanner } from "@/components/ExpiryBanner";
 import { Logo } from "@/components/Logo";
 import { PageTransition } from "@/components/PageTransition";
 import { Button } from "@/components/ui/button";
@@ -85,8 +87,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           </header>
 
           <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">
+            <ExpiryBanner />
             <PageTransition routeKey={pathname}>{children}</PageTransition>
           </main>
+          <CommandPalette />
 
           <footer className="border-t border-border py-5 text-center text-xs text-muted-foreground">
             QTZapret.kz — внутренняя база приказов и ограничений КТЖ

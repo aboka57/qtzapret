@@ -1,11 +1,13 @@
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Archive, ClipboardList, LogIn, ScanSearch, ShieldCheck } from "lucide-react";
+import { Archive, ClipboardList, Database, LogIn, ScanSearch, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
+import { fetchSiteStats } from "@/lib/orders";
 import { PageTransition, StaggerItem, StaggerList } from "@/components/PageTransition";
 
 export const Route = createFileRoute("/")({
@@ -57,6 +59,7 @@ function LandingPage() {
   const navigate = useNavigate();
   const [number, setNumber] = useState("");
   const [station, setStation] = useState("");
+  const { data: stats } = useQuery({ queryKey: ["site-stats"], queryFn: fetchSiteStats, staleTime: 60 * 1000 });
 
   const openQuickSearch = () => {
     const search = { number: number.trim(), station: station.trim() };
@@ -125,6 +128,14 @@ function LandingPage() {
             <Button asChild variant="outline" size="sm" className="press w-full border-primary/50">
               <Link to="/check">Открыть полную проверку ограничений</Link>
             </Button>
+            {stats && (
+              <p className="flex items-center justify-center gap-2 pt-1 font-mono text-[11px] text-muted-foreground">
+                <Database className="h-3.5 w-3.5 text-primary" />
+                База: {stats.active_count} действующих приказов
+                {stats.last_added &&
+                  ` · обновлена ${new Date(stats.last_added).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`}
+              </p>
+            )}
           </form>
         </section>
 
