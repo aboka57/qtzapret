@@ -1,8 +1,10 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Plus, Trash2 } from "lucide-react";
+import { FileUp, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 
+import { DeleteOrderDialog } from "@/components/DeleteOrderDialog";
 import { KindBadge, StatusBadge } from "@/components/StatusBadge";
 import { StaggerItem, StaggerList } from "@/components/PageTransition";
 import { TrainLoader } from "@/components/TrainLoader";
@@ -30,11 +32,11 @@ function AdminOrders() {
   const { isStaff } = useAuth();
   const qc = useQueryClient();
   const { data: orders = [], isLoading } = useQuery({ queryKey: ["orders", "all"], queryFn: fetchAllOrders });
+  const [pendingDelete, setPendingDelete] = useState<{ id: string; number: string } | null>(null);
 
   if (!isStaff) return <p className="text-sm text-muted-foreground">{t("noAccess")}</p>;
 
   const remove = async (id: string, number: string) => {
-    if (!confirm(`${t("delete")} № ${number}?`)) return;
     const { error } = await supabase.from("orders").delete().eq("id", id);
     if (error) {
       toast.error(error.message);
@@ -42,6 +44,7 @@ function AdminOrders() {
     }
     await logAction({ order: { id, number }, action: "deleted" });
     toast.success(t("deleted"));
+    setPendingDelete(null);
     void qc.invalidateQueries({ queryKey: ["orders"] });
   };
 
@@ -49,12 +52,20 @@ function AdminOrders() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="text-lg font-semibold text-foreground">{t("nav_admin")}</h1>
-        <Button asChild size="sm">
-          <Link to="/admin/orders/new">
-            <Plus className="mr-2 h-4 w-4" />
-            {t("newOrder")}
-          </Link>
-        </Button>
+        <div className="flex gap-2">
+          <Button asChild size="sm" variant="outline">
+            <Link to="/admin/orders/import">
+              <FileUp className="mr-2 h-4 w-4" />
+              Импорт CSV
+            </Link>
+          </Button>
+          <Button asChild size="sm">
+            <Link to="/admin/orders/new">
+              <Plus className="mr-2 h-4 w-4" />
+              {t("newOrder")}
+            </Link>
+          </Button>
+        </div>
       </div>
 
       {isLoading && <TrainLoader label="формируем административный состав…" className="py-10" />}
@@ -76,7 +87,7 @@ function AdminOrders() {
               </Link>
             </Button>
             {isStaff && (
-              <Button size="sm" variant="destructive" onClick={() => void remove(o.id, o.number)}>
+              <Button size="sm" variant="destructive" onClick={() => setPendingDelete({ id: o.id, number: o.number })}>
                 <Trash2 className="h-3.5 w-3.5" />
               </Button>
             )}
@@ -84,6 +95,14 @@ function AdminOrders() {
           </StaggerItem>
         ))}
       </StaggerList>
+
+      {pendingDelete && (
+        <DeleteOrderDialog
+          number={pendingDelete.number}
+          onConfirm={() => void remove(pendingDelete.id, pendingDelete.number)}
+          onCancel={() => setPendingDelete(null)}
+        />
+      )}
     </div>
   );
 }
