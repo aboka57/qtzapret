@@ -20,7 +20,7 @@ function Chips({ label, values }: { label: string; values: string[] }) {
   );
 }
 
-export function OrderCard({ order, compact, highlight }: { order: Order; compact?: boolean; highlight?: string[] }) {
+export function OrderCard({ order, compact, highlight }: { order: Order; compact?: boolean; highlight?: string[] | undefined }) {
   const { t, lang } = useI18n();
   const authorIds = [order.created_by, order.updated_by].filter((v): v is string => !!v);
   const { data: emails = {} } = useQuery({
