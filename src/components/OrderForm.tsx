@@ -14,7 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { OPERATIONS, ORDER_KINDS, OWNERSHIP_OPTIONS, STATUSES, VALIDITY_KINDS } from "@/lib/domain";
 import { useI18n } from "@/lib/i18n";
-import { fetchReference, logAction, type Order } from "@/lib/orders";
+import { fetchReference, findDuplicateOrders, logAction, type Order } from "@/lib/orders";
 
 type FormState = {
   number: string;
@@ -94,6 +94,7 @@ export function OrderForm({ order }: { order?: Order | null }) {
   const [f, setF] = useState<FormState>(toForm(order));
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [dupes, setDupes] = useState<Order[] | null>(null);
 
   const { data: stations = [] } = useQuery({ queryKey: ["ref", "stations"], queryFn: () => fetchReference("stations") });
   const { data: cargos = [] } = useQuery({ queryKey: ["ref", "cargos"], queryFn: () => fetchReference("cargos") });
