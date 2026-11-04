@@ -124,6 +124,27 @@ export function OrderForm({ order }: { order?: Order | null }) {
       toast.error("Дата окончания не может быть раньше даты начала");
       return;
     }
+    // Дубли-контроль: при создании проверяем активные приказы с тем же номером
+    // или тем же сочетанием станция+груз и просим подтверждение.
+    if (!order && dupes === null) {
+      setBusy(true);
+      try {
+        const found = await findDuplicateOrders({
+          number: f.number,
+          stations_to: f.stations_to,
+          cargo_names: f.cargo_names,
+        });
+        if (found.length > 0) {
+          setDupes(found);
+          setBusy(false);
+          return;
+        }
+        setDupes([]);
+      } catch {
+        setDupes([]);
+      }
+      setBusy(false);
+    }
     setBusy(true);
     try {
       const payload = {
