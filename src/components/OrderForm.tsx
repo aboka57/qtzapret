@@ -442,9 +442,38 @@ export function OrderForm({ order }: { order?: Order | null }) {
         </Card>
       )}
 
+      {dupes && dupes.length > 0 && (
+        <Card className="border-approval/50">
+          <CardContent className="pt-4">
+            <p className="text-sm font-semibold text-foreground">
+              Найдены похожие действующие приказы — проверьте, не дубль ли это:
+            </p>
+            <ul className="mt-2 space-y-1 text-sm">
+              {dupes.map((d) => (
+                <li key={d.id} className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-xs font-bold text-primary">№ {d.number}</span>
+                  <span className="text-muted-foreground">{d.title}</span>
+                  <a
+                    href={`/orders/${d.id}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs text-primary underline"
+                  >
+                    открыть
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Если это всё же новый приказ — нажмите «Сохранить» ещё раз.
+            </p>
+          </CardContent>
+        </Card>
+      )}
+
       <div className="flex gap-2">
         <Button onClick={save} disabled={busy}>
-          {busy ? "Сохраняем состав…" : t("save")}
+          {busy ? "Сохраняем состав…" : dupes && dupes.length > 0 ? "Сохранить всё равно" : t("save")}
         </Button>
         <Button variant="outline" onClick={() => void navigate({ to: "/admin/orders" })}>
           {t("cancel")}
