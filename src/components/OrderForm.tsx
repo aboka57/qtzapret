@@ -14,7 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { OPERATIONS, ORDER_KINDS, OWNERSHIP_OPTIONS, STATUSES, VALIDITY_KINDS } from "@/lib/domain";
 import { useI18n } from "@/lib/i18n";
-import { fetchReference, logAction, type Order } from "@/lib/orders";
+import { fetchReference, findDuplicateOrders, logAction, type Order } from "@/lib/orders";
 
 type FormState = {
   number: string;
@@ -94,6 +94,7 @@ export function OrderForm({ order }: { order?: Order | null }) {
   const [f, setF] = useState<FormState>(toForm(order));
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [dupes, setDupes] = useState<Order[] | null>(null);
 
   const { data: stations = [] } = useQuery({ queryKey: ["ref", "stations"], queryFn: () => fetchReference("stations") });
   const { data: cargos = [] } = useQuery({ queryKey: ["ref", "cargos"], queryFn: () => fetchReference("cargos") });
@@ -122,6 +123,27 @@ export function OrderForm({ order }: { order?: Order | null }) {
     if (f.valid_from && f.valid_to && f.valid_to < f.valid_from) {
       toast.error("Дата окончания не может быть раньше даты начала");
       return;
+    }
+    // Дубли-контроль: при создании проверяем активные приказы с тем же номером
+    // или тем же сочетанием станция+груз и просим подтверждение.
+    if (!order && dupes === null) {
+      setBusy(true);
+      try {
+        const found = await findDuplicateOrders({
+          number: f.number,
+          stations_to: f.stations_to,
+          cargo_names: f.cargo_names,
+        });
+        if (found.length > 0) {
+          setDupes(found);
+          setBusy(false);
+          return;
+        }
+        setDupes([]);
+      } catch {
+        setDupes([]);
+      }
+      setBusy(false);
     }
     setBusy(true);
     try {
@@ -420,9 +442,38 @@ export function OrderForm({ order }: { order?: Order | null }) {
         </Card>
       )}
 
+      {dupes && dupes.length > 0 && (
+        <Card className="border-approval/50">
+          <CardContent className="pt-4">
+            <p className="text-sm font-semibold text-foreground">
+              Найдены похожие действующие приказы — проверьте, не дубль ли это:
+            </p>
+            <ul className="mt-2 space-y-1 text-sm">
+              {dupes.map((d) => (
+                <li key={d.id} className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-xs font-bold text-primary">№ {d.number}</span>
+                  <span className="text-muted-foreground">{d.title}</span>
+                  <a
+                    href={`/orders/${d.id}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs text-primary underline"
+                  >
+                    открыть
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Если это всё же новый приказ — нажмите «Сохранить» ещё раз.
+            </p>
+          </CardContent>
+        </Card>
+      )}
+
       <div className="flex gap-2">
         <Button onClick={save} disabled={busy}>
-          {busy ? "Сохраняем состав…" : t("save")}
+          {busy ? "Сохраняем состав…" : dupes && dupes.length > 0 ? "Сохранить всё равно" : t("save")}
         </Button>
         <Button variant="outline" onClick={() => void navigate({ to: "/admin/orders" })}>
           {t("cancel")}

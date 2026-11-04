@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /** Подсвечивает в тексте все вхождения переданных слов (без учёта регистра). */
-export function HighlightText({ text, terms }: { text: string; terms?: string[] }) {
+export function HighlightText({ text, terms }: { text: string; terms?: string[] | undefined }) {
   const words = (terms ?? [])
     .map((t) => t.trim())
     .filter((t) => t.length >= 2)
