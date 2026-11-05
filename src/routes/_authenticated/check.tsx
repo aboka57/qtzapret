@@ -52,7 +52,7 @@ const EMPTY = {
 
 function ResultBanner({ kind, count }: { kind: ResultKind; count: number }) {
   const { t } = useI18n();
-  const base = "anim-stamp rounded-xl border p-5";
+  const base = "stamp-slam rounded-xl border p-5";
   if (kind === "none") {
     return (
       <div className={`${base} border-permit/40 bg-permit-soft`}>
@@ -250,7 +250,7 @@ function CheckPage() {
           </div>
           <div className="flex items-center gap-2">
             <Button onClick={run} disabled={busy} className="press glow-ring">
-              {t("check")}
+              <span className={busy ? "train-depart inline-block" : "inline-block"}>{t("check")}</span>
             </Button>
             <Button
               variant="outline"
