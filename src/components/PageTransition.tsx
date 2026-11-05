@@ -8,7 +8,7 @@ export function PageTransition({ routeKey, children }: { routeKey: string; child
       initial={{ opacity: 0, x: 22 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.34, ease: [0.2, 0.8, 0.2, 1] }}
-      className="rail-route-enter"
+      className="rail-route-enter points-switch-line"
     >
       {children}
     </motion.div>

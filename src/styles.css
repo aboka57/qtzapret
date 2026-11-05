@@ -537,6 +537,146 @@ input:focus, select:focus, textarea:focus {
   animation: sheen 2.4s ease-in-out infinite;
 }
 
+/* ===== Railway motion: approved set ===== */
+
+/* 1. Стрелочный перевод при смене страницы */
+@keyframes points-switch-curve {
+  0% { transform: scaleX(0) skewX(0deg); transform-origin: left; opacity: 0; }
+  30% { opacity: 1; }
+  55% { transform: scaleX(0.55) skewX(-6deg); }
+  100% { transform: scaleX(1) skewX(0deg); transform-origin: left; opacity: 1; }
+}
+
+@utility points-switch-line {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--primary), var(--baby-blue), transparent 85%);
+    animation: points-switch-curve 520ms cubic-bezier(0.25, 0.8, 0.3, 1) both;
+  }
+}
+
+/* 6. Семафор загрузки: красный → жёлтый → зелёный */
+@keyframes semaphore-cycle {
+  0%, 28% { background: var(--brick-ember); box-shadow: 0 0 10px 1px color-mix(in oklab, var(--brick-ember) 70%, transparent); }
+  34%, 62% { background: var(--approval); box-shadow: 0 0 10px 1px color-mix(in oklab, var(--approval) 70%, transparent); }
+  68%, 100% { background: var(--permit); box-shadow: 0 0 10px 1px color-mix(in oklab, var(--permit) 70%, transparent); }
+}
+
+@utility semaphore {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  & > span {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--muted-foreground);
+    animation: semaphore-cycle 1.8s ease-in-out infinite;
+  }
+  & > span:nth-child(2) { animation-delay: 0.25s; }
+  & > span:nth-child(3) { animation-delay: 0.5s; }
+}
+
+/* 8. Прибытие карточки — вагон подъезжает сбоку с заносом */
+@keyframes wagon-arrive {
+  0% { opacity: 0; transform: translateX(56px) rotate(0.6deg); }
+  60% { opacity: 1; transform: translateX(-6px) rotate(-0.3deg); }
+  80% { transform: translateX(2px) rotate(0.1deg); }
+  100% { opacity: 1; transform: translateX(0) rotate(0); }
+}
+
+@utility wagon-arrive {
+  animation: wagon-arrive 480ms cubic-bezier(0.2, 0.85, 0.25, 1) both;
+}
+
+/* 9. Штамп-печать вердикта с тряской оттиска */
+@keyframes stamp-slam {
+  0% { opacity: 0; transform: scale(1.6) rotate(-4deg); filter: blur(2px); }
+  55% { opacity: 1; transform: scale(0.94) rotate(0.8deg); filter: blur(0); }
+  70% { transform: scale(1.02) rotate(-0.3deg); }
+  82% { transform: scale(0.99) rotate(0.15deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+@utility stamp-slam {
+  animation: stamp-slam 520ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+/* 11. Мигающий жёлтый семафор на истекающих приказах */
+@keyframes expiring-blink {
+  0%, 100% { opacity: 0.35; box-shadow: 0 0 0 0 transparent; }
+  50% { opacity: 1; box-shadow: 0 0 12px 2px color-mix(in oklab, var(--approval) 55%, transparent); }
+}
+
+@utility expiring-signal {
+  animation: expiring-blink 1.4s ease-in-out infinite;
+}
+
+/* 15. Кнопка «Проверить» — состав уходит и возвращается */
+@keyframes train-depart {
+  0% { transform: translateX(0); opacity: 1; }
+  45% { transform: translateX(120%); opacity: 0; }
+  55% { transform: translateX(-120%); opacity: 0; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+
+@utility train-depart {
+  animation: train-depart 900ms cubic-bezier(0.45, 0, 0.3, 1) both;
+}
+
+/* 17. Ошибка — красный семафор рядом с полем */
+@keyframes error-flare {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--brick-ember) 70%, transparent); }
+  50% { box-shadow: 0 0 16px 3px color-mix(in oklab, var(--brick-ember) 60%, transparent); }
+  100% { box-shadow: 0 0 8px 1px color-mix(in oklab, var(--brick-ember) 40%, transparent); }
+}
+
+@utility error-semaphore {
+  animation: shake-x 420ms ease both, error-flare 900ms ease both;
+  border-color: var(--brick-ember) !important;
+}
+
+/* 20. Логотип-маяк: блик пробегает раз в несколько секунд */
+@keyframes beacon-sweep {
+  0%, 88% { background-position: 220% 0; }
+  100% { background-position: -220% 0; }
+}
+
+@utility beacon {
+  position: relative;
+  overflow: hidden;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 42%, rgba(234, 245, 255, 0.5) 50%, transparent 58%);
+    background-size: 220% 100%;
+    animation: beacon-sweep 5.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+}
+
+/* 27. Кнопки-рычаги: провал и пружинный возврат */
+@keyframes lever-spring {
+  0% { transform: translateY(2px) scale(0.96); }
+  55% { transform: translateY(-1px) scale(1.01); }
+  80% { transform: translateY(0.5px) scale(0.998); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@utility lever {
+  transition: transform 110ms ease, box-shadow 200ms ease;
+  &:active {
+    transform: translateY(2px) scale(0.96);
+    animation: lever-spring 380ms cubic-bezier(0.3, 1.4, 0.4, 1) 110ms both;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

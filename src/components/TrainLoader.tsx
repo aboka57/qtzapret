@@ -26,6 +26,11 @@ export function TrainLoader({ label, className }: { label?: string | undefined; 
         <Train scale={1} />
         <div className="rail mt-1 h-1 w-full rounded-full" />
       </div>
+      <span className="semaphore" aria-hidden>
+        <span />
+        <span />
+        <span />
+      </span>
       {label ? (
         <p className="font-mono text-xs tracking-wider text-baby-blue/80">{label}</p>
       ) : null}
@@ -40,6 +45,11 @@ export function TrainLoaderMini({ label }: { label?: string | undefined }) {
         <Train scale={0.6} />
         <div className="rail mt-0.5 h-0.5 w-full rounded-full" />
       </div>
+      <span className="semaphore" aria-hidden>
+        <span />
+        <span />
+        <span />
+      </span>
       {label ? <span className="font-mono text-xs text-muted-foreground">{label}</span> : null}
     </div>
   );

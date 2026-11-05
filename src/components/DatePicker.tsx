@@ -57,7 +57,7 @@ export function DatePicker({
               className={cn(
                 "press h-9 w-full justify-start border-border bg-secondary/40 font-mono text-xs font-normal",
                 !selected && "text-muted-foreground",
-                error && "anim-shake border-ban text-ban",
+                error && "error-semaphore text-ban",
               )}
             >
               <CalendarIcon className="mr-2 h-3.5 w-3.5 shrink-0 text-primary" />
