@@ -16,6 +16,7 @@ import { useI18n } from "@/lib/i18n";
 import { fetchAllOrders, logAction } from "@/lib/orders";
 
 export const Route = createFileRoute("/_authenticated/admin/orders/")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Управление приказами — QTZapret.kz" },

@@ -18,6 +18,7 @@ import { useI18n } from "@/lib/i18n";
 import { checkRestrictions, fetchReference, suggestCargos, suggestStations, type Order, type Suggestion } from "@/lib/orders";
 
 export const Route = createFileRoute("/_authenticated/check")({
+  staticData: { sitemap: false },
   validateSearch: (search: Record<string, unknown>): { number?: string; station?: string } => ({
     ...(typeof search["number"] === "string" && search["number"] ? { number: search["number"] } : {}),
     ...(typeof search["station"] === "string" && search["station"] ? { station: search["station"] } : {}),

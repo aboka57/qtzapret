@@ -12,6 +12,7 @@ import { useI18n } from "@/lib/i18n";
 import { fetchAppUsers, setUserRole } from "@/lib/orders";
 
 export const Route = createFileRoute("/_authenticated/admin/users/")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Пользователи — QTZapret.kz" },

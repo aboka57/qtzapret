@@ -54,6 +54,7 @@ function sortOrders(list: Order[], sort: SortValue) {
 }
 
 export const Route = createFileRoute("/_authenticated/orders/")({
+  staticData: { sitemap: false },
   validateSearch: (search: Record<string, unknown>): OrdersSearch => ({
     q: typeof search["q"] === "string" ? search["q"] : "",
     kind: typeof search["kind"] === "string" ? search["kind"] : "",

@@ -13,6 +13,7 @@ import { useI18n } from "@/lib/i18n";
 import { fetchAttachments, fetchOrder, fetchOrderHistory } from "@/lib/orders";
 
 export const Route = createFileRoute("/_authenticated/orders/$id")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Приказ — QTZapret.kz" },

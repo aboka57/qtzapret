@@ -12,6 +12,7 @@ import { fetchSiteStats } from "@/lib/orders";
 import { PageTransition, StaggerItem, StaggerList } from "@/components/PageTransition";
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "QTZapret.kz — база приказов и ограничений КТЖ" },

@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/admin/orders/new")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Новый приказ — QTZapret.kz" },
