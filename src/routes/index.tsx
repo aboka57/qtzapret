@@ -1,12 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Archive, ClipboardList, Database, LogIn, ScanSearch, ShieldCheck } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
+import { TrainLoader } from "@/components/TrainLoader";
 import { fetchSiteStats } from "@/lib/orders";
 import { PageTransition, StaggerItem, StaggerList } from "@/components/PageTransition";
 
@@ -55,11 +56,27 @@ const SECTIONS = [
 ];
 
 function LandingPage() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const navigate = useNavigate();
   const [number, setNumber] = useState("");
+
+  // Вошедший пользователь сразу попадает в систему — без повторного «Открыть систему».
+  useEffect(() => {
+    if (!loading && user) {
+      void navigate({ to: "/check", replace: true });
+    }
+  }, [loading, user, navigate]);
+
   const [station, setStation] = useState("");
   const { data: stats } = useQuery({ queryKey: ["site-stats"], queryFn: fetchSiteStats, staleTime: 60 * 1000 });
+
+  if (user) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <TrainLoader label="состав уже на путях — заходим в систему…" />
+      </div>
+    );
+  }
 
   const openQuickSearch = () => {
     const search = { number: number.trim(), station: station.trim() };
