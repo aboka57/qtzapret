@@ -88,6 +88,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content: "Внутренняя база приказов и ограничений КТЖ: запреты, разрешения и согласования.",
       },
       { name: "author", content: "QTZapret.kz" },
+      {
+        name: "google-site-verification",
+        content: "WuvfMsCGo95zB0t2_QB0KzstQFUVBSglKPWyh-ER8dA",
+      },
       { property: "og:title", content: "QTZapret.kz — база приказов КТЖ" },
       {
         property: "og:description",
