@@ -67,6 +67,9 @@ function LandingPage() {
     }
   }, [loading, user, navigate]);
 
+  const [station, setStation] = useState("");
+  const { data: stats } = useQuery({ queryKey: ["site-stats"], queryFn: fetchSiteStats, staleTime: 60 * 1000 });
+
   if (user) {
     return (
       <div className="flex min-h-screen items-center justify-center">
@@ -74,8 +77,6 @@ function LandingPage() {
       </div>
     );
   }
-  const [station, setStation] = useState("");
-  const { data: stats } = useQuery({ queryKey: ["site-stats"], queryFn: fetchSiteStats, staleTime: 60 * 1000 });
 
   const openQuickSearch = () => {
     const search = { number: number.trim(), station: station.trim() };
