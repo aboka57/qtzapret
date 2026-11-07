@@ -13,6 +13,7 @@ import { formatDate, kindGroup, validityText } from "@/lib/domain";
 import { fetchOrders } from "@/lib/orders";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Обзор — QTZapret.kz" },

@@ -14,6 +14,7 @@ import { useI18n } from "@/lib/i18n";
 const SAFE_PATHS = ["/check", "/general", "/dashboard", "/orders", "/archive", "/admin/orders", "/admin/users"];
 
 export const Route = createFileRoute("/auth")({
+  staticData: { sitemap: false },
   validateSearch: (search: Record<string, unknown>): { redirect?: string } => {
     const value = search["redirect"];
     return typeof value === "string" && SAFE_PATHS.includes(value) ? { redirect: value } : {};

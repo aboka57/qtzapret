@@ -12,6 +12,7 @@ import { useRecentSearches } from "@/hooks/useRecentSearches";
 import { fetchOrders, hasStation } from "@/lib/orders";
 
 export const Route = createFileRoute("/_authenticated/general")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Общие ограничения — QTZapret.kz" },

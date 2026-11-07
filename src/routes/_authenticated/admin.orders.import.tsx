@@ -13,6 +13,7 @@ import { useI18n } from "@/lib/i18n";
 import { logAction, todayISO } from "@/lib/orders";
 
 export const Route = createFileRoute("/_authenticated/admin/orders/import")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Массовый импорт приказов — QTZapret.kz" },

@@ -451,8 +451,6 @@ export type Database = {
         }[]
       }
       norm_key: { Args: { v: string }; Returns: string }
-      show_limit: { Args: never; Returns: number }
-      show_trgm: { Args: { "": string }; Returns: string[] }
       site_stats: {
         Args: never
         Returns: {
