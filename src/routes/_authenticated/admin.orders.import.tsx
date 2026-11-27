@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { FileUp } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -10,7 +11,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
-import { type Grid, normalizeDate, parseDelimited, readFileToGrid } from "@/lib/import-files";
+import { extractOrdersAI, type AiOrder } from "@/lib/import-ai.functions";
+import { chunkText, type Grid, normalizeDate, readFileToText } from "@/lib/import-files";
 import { logAction, todayISO } from "@/lib/orders";
 
 export const Route = createFileRoute("/_authenticated/admin/orders/import")({
@@ -72,37 +74,61 @@ function ImportPage() {
   const [text, setText] = useState("");
   const [rows, setRows] = useState<Row[]>([]);
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<string | null>(null);
+  const extract = useServerFn(extractOrdersAI);
 
   if (!isStaff) return <p className="text-sm text-muted-foreground">{t("noAccess")}</p>;
 
-  const parse = () => {
-    const parsed = gridToRows(parseDelimited(text));
-    if (!parsed.length) {
-      toast.error("Не удалось распознать строки. Проверьте формат.");
-      return;
+  const smartParse = async (source: string) => {
+    const chunks = chunkText(source);
+    const found: AiOrder[] = [];
+    let failed = 0;
+    for (let i = 0; i < chunks.length; i++) {
+      setProgress(`Распознаю приказы: часть ${i + 1} из ${chunks.length}, найдено ${found.length}`);
+      const res = await extract({ data: { text: chunks[i]! } });
+      if (res.error) {
+        failed++;
+        if (res.error.includes("кредит") || res.error.includes("доступа")) {
+          toast.error(res.error);
+          break;
+        }
+      }
+      found.push(...res.orders);
     }
+    const parsed = gridToRows(
+      found.map((o) => [o.number, o.order_date, o.title, o.full_text, o.valid_to, o.stations_to.join(", "), o.cargo_names.join(", ")]),
+    );
     setRows(parsed);
+    if (failed) toast.warning(`Не удалось разобрать частей файла: ${failed}`);
+    if (!parsed.length) toast.error("В файле не найдено приказов");
+    else toast.success(`Найдено приказов: ${parsed.length}`);
   };
 
-  const onFile = async (file: File) => {
-    if (file.size > 20 * 1024 * 1024) {
-      toast.error("Файл больше 20 МБ");
-      return;
-    }
+  const run = async (fn: () => Promise<void>) => {
     setBusy(true);
     try {
-      const parsed = gridToRows(await readFileToGrid(file));
-      if (!parsed.length) {
-        toast.error("В файле не найдено строк с приказами");
-        return;
-      }
-      setRows(parsed);
-      toast.success(`Прочитано строк: ${parsed.length}`);
+      await fn();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Не удалось прочитать файл");
     } finally {
       setBusy(false);
+      setProgress(null);
     }
+  };
+
+  const parse = () => run(() => smartParse(text));
+
+  const onFile = (file: File) => {
+    if (file.size > 20 * 1024 * 1024) {
+      toast.error("Файл больше 20 МБ");
+      return;
+    }
+    void run(async () => {
+      setProgress("Читаю файл…");
+      const content = await readFileToText(file);
+      if (!content.trim()) throw new Error("Файл пустой или не содержит текста");
+      await smartParse(content);
+    });
   };
 
   const importAll = async () => {
@@ -159,7 +185,7 @@ function ImportPage() {
           </p>
           <p className="font-mono text-[11px] text-muted-foreground">{HEADER_HINT}</p>
           <p className="text-xs text-muted-foreground">
-            Можно загрузить Excel (.xlsx, .xls), Word (.docx — таблица или строки) или текстовый файл (.txt, .csv). Колонки по порядку как выше; даты — ГГГГ-ММ-ДД или ДД.ММ.ГГГГ.
+            Загрузите Excel, Word (.docx) или текстовый файл в любом виде — таблица с любыми колонками, телеграммы или сплошной текст. Сайт сам найдёт каждый приказ: номер, даты, станции, грузы и полный текст. Проверьте список перед сохранением.
           </p>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -181,9 +207,10 @@ function ImportPage() {
             placeholder={"123;2026-01-15;О запрете ввоза зерна;Полный текст приказа…;2026-06-01;Алматы-1, Астана;зерно, пшеница"}
             className="font-mono text-xs"
           />
-          <Button onClick={parse} disabled={!text.trim()} className="press">
-            Предпросмотр
+          <Button onClick={parse} disabled={busy || !text.trim()} className="press">
+            Распознать приказы
           </Button>
+          {progress && <p className="text-xs text-muted-foreground">{progress}</p>}
         </CardContent>
       </Card>
 

@@ -78,3 +78,42 @@ export function normalizeDate(v: string): string {
   }
   return s;
 }
+
+/** Весь файл как текст для умного разбора: таблицы — строками через « | ». */
+export async function readFileToText(file: File): Promise<string> {
+  const name = file.name.toLowerCase();
+  if (name.endsWith(".docx")) {
+    const mammoth = await import("mammoth");
+    const buf = await file.arrayBuffer();
+    const { value: html } = await mammoth.convertToHtml({ arrayBuffer: buf });
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    doc.querySelectorAll("tr").forEach((tr) => {
+      const cells = Array.from(tr.querySelectorAll("td,th")).map((td) => (td.textContent ?? "").trim());
+      tr.replaceWith(doc.createTextNode(cells.join(" | ") + "\n"));
+    });
+    doc.querySelectorAll("p,li,h1,h2,h3,h4,br").forEach((el) => el.append("\n"));
+    return (doc.body.textContent ?? "").replace(/\n{3,}/g, "\n\n").trim();
+  }
+  if (/\.(xlsx|xls|ods)$/.test(name)) {
+    return (await readFileToGrid(file)).map((r) => r.join(" | ")).join("\n");
+  }
+  if (name.endsWith(".doc")) throw new Error("Старый формат .doc не поддерживается — сохраните файл как .docx");
+  return await file.text();
+}
+
+/** Режет текст на куски по границам строк; для таблицы повторяет шапку в каждом куске. */
+export function chunkText(text: string, size = 12000): string[] {
+  const lines = text.split("\n");
+  const header = lines[0] && lines[0].includes(" | ") ? lines[0] : "";
+  const chunks: string[] = [];
+  let cur = "";
+  for (const line of lines) {
+    if (cur.length + line.length > size && cur) {
+      chunks.push(cur);
+      cur = header && line !== header ? header + "\n" : "";
+    }
+    cur += line + "\n";
+  }
+  if (cur.trim()) chunks.push(cur);
+  return chunks;
+}
