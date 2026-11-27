@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
+import { type Grid, normalizeDate, parseDelimited, readFileToGrid } from "@/lib/import-files";
 import { logAction, todayISO } from "@/lib/orders";
 
 export const Route = createFileRoute("/_authenticated/admin/orders/import")({
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/_authenticated/admin/orders/import")({
   head: () => ({
     meta: [
       { title: "Массовый импорт приказов — QTZapret.kz" },
-      { name: "description", content: "Загрузка пачки приказов из CSV с предпросмотром и проверкой ошибок." },
+      { name: "description", content: "Загрузка пачки приказов из Excel, Word или текста с предпросмотром и проверкой ошибок." },
       { property: "og:title", content: "Массовый импорт приказов — QTZapret.kz" },
       { property: "og:description", content: "Импорт приказов из CSV-файла." },
     ],
@@ -39,28 +40,25 @@ type Row = {
 const HEADER_HINT =
   "номер;дата;название;полный текст;действует до;станции назначения;грузы";
 
-function parseCsv(text: string): Row[] {
-  const lines = text.split(/\r?\n/).filter((l) => l.trim());
+function gridToRows(grid: Grid): Row[] {
   const rows: Row[] = [];
-  for (const raw of lines) {
-    const cells = raw.split(/[;\t]/).map((c) => c.trim());
-    // Пропускаем строку-заголовок
-    if (/^номер/i.test(cells[0] ?? "")) continue;
+  for (const cells of grid) {
+    if (/^(номер|№|number|нөмір)/i.test(cells[0] ?? "")) continue;
     const row: Row = {
-      number: cells[0] ?? "",
-      order_date: cells[1] ?? "",
+      number: (cells[0] ?? "").replace(/^№\s*/, ""),
+      order_date: normalizeDate(cells[1] ?? ""),
       title: cells[2] ?? "",
       full_text: cells[3] ?? "",
-      valid_to: cells[4] ?? "",
-      stations_to: (cells[5] ?? "").split(",").map((s) => s.trim()).filter(Boolean),
-      cargo_names: (cells[6] ?? "").split(",").map((s) => s.trim()).filter(Boolean),
+      valid_to: normalizeDate(cells[4] ?? ""),
+      stations_to: (cells[5] ?? "").split(/[,\n]/).map((s) => s.trim()).filter(Boolean),
+      cargo_names: (cells[6] ?? "").split(/[,\n]/).map((s) => s.trim()).filter(Boolean),
     };
     if (!row.number || !row.title) {
       row.error = "нет номера или названия";
     } else if (row.order_date && !/^\d{4}-\d{2}-\d{2}$/.test(row.order_date)) {
-      row.error = "дата должна быть ГГГГ-ММ-ДД";
+      row.error = "дата должна быть ГГГГ-ММ-ДД или ДД.ММ.ГГГГ";
     } else if (row.valid_to && !/^\d{4}-\d{2}-\d{2}$/.test(row.valid_to)) {
-      row.error = "«действует до» должна быть ГГГГ-ММ-ДД";
+      row.error = "«действует до» должна быть ГГГГ-ММ-ДД или ДД.ММ.ГГГГ";
     }
     rows.push(row);
   }
@@ -78,7 +76,7 @@ function ImportPage() {
   if (!isStaff) return <p className="text-sm text-muted-foreground">{t("noAccess")}</p>;
 
   const parse = () => {
-    const parsed = parseCsv(text);
+    const parsed = gridToRows(parseDelimited(text));
     if (!parsed.length) {
       toast.error("Не удалось распознать строки. Проверьте формат.");
       return;
@@ -86,13 +84,25 @@ function ImportPage() {
     setRows(parsed);
   };
 
-  const onFile = (file: File) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      setText(String(reader.result ?? ""));
-      toast.success("Файл прочитан — нажмите «Предпросмотр»");
-    };
-    reader.readAsText(file, "utf-8");
+  const onFile = async (file: File) => {
+    if (file.size > 20 * 1024 * 1024) {
+      toast.error("Файл больше 20 МБ");
+      return;
+    }
+    setBusy(true);
+    try {
+      const parsed = gridToRows(await readFileToGrid(file));
+      if (!parsed.length) {
+        toast.error("В файле не найдено строк с приказами");
+        return;
+      }
+      setRows(parsed);
+      toast.success(`Прочитано строк: ${parsed.length}`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Не удалось прочитать файл");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const importAll = async () => {
@@ -143,23 +153,24 @@ function ImportPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">CSV-данные</CardTitle>
+          <CardTitle className="text-base">Файл или текст</CardTitle>
           <p className="text-xs text-muted-foreground">
             Формат строки (разделитель — «;» или табуляция, станции и грузы внутри ячейки — через запятую):
           </p>
           <p className="font-mono text-[11px] text-muted-foreground">{HEADER_HINT}</p>
           <p className="text-xs text-muted-foreground">
-            В Excel: «Сохранить как → CSV (разделители — точка с запятой)», затем выберите файл ниже.
+            Можно загрузить Excel (.xlsx, .xls), Word (.docx — таблица или строки) или текстовый файл (.txt, .csv). Колонки по порядку как выше; даты — ГГГГ-ММ-ДД или ДД.ММ.ГГГГ.
           </p>
         </CardHeader>
         <CardContent className="space-y-3">
           <input
             type="file"
-            accept=".csv,.txt"
+            accept=".csv,.txt,.tsv,.xlsx,.xls,.ods,.docx"
+            disabled={busy}
             className="text-sm text-muted-foreground"
             onChange={(e) => {
               const f = e.target.files?.[0];
-              if (f) onFile(f);
+              if (f) void onFile(f);
               e.target.value = "";
             }}
           />
