@@ -35,9 +35,13 @@ export async function readFileToGrid(file: File): Promise<Grid> {
     for (const sn of wb.SheetNames) {
       const ws = wb.Sheets[sn];
       if (!ws) continue;
-      const rows = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, raw: false, dateNF: "yyyy-mm-dd", defval: "" });
+      const rows = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, raw: true, defval: "" });
       for (const r of rows) {
-        const cells = r.map((c) => String(c ?? "").trim());
+        const cells = r.map((c) =>
+          c instanceof Date
+            ? `${c.getFullYear()}-${String(c.getMonth() + 1).padStart(2, "0")}-${String(c.getDate()).padStart(2, "0")}`
+            : String(c ?? "").trim(),
+        );
         if (cells.some(Boolean)) grid.push(cells);
       }
     }
