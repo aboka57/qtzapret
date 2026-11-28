@@ -1,119 +1,111 @@
-/** Чтение файлов импорта (CSV/TXT, Excel, Word) в таблицу строк. Только в браузере. */
+import Papa from "papaparse";
+export { normalizeDate } from "./import-schema";
 export type Grid = string[][];
+export const MAX_FILE_BYTES = 20 * 1024 * 1024;
+export const MAX_SOURCE_CHARS = 500000;
 
 export function parseDelimited(text: string): Grid {
-  const firstLine = text.split(/\r?\n/).find((l) => l.trim()) ?? "";
-  const delim = firstLine.includes("\t") ? "\t" : firstLine.includes(";") ? ";" : ",";
-  const rows: Grid = [];
-  let row: string[] = [];
-  let cell = "";
-  let q = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (q) {
-      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
-      else if (c === '"') q = false;
-      else cell += c;
-    } else if (c === '"' && cell === "") q = true;
-    else if (c === delim) { row.push(cell); cell = ""; }
-    else if (c === "\n" || c === "\r") {
-      if (c === "\r" && text[i + 1] === "\n") i++;
-      row.push(cell); rows.push(row); row = []; cell = "";
-    } else cell += c;
-  }
-  row.push(cell);
-  rows.push(row);
-  return rows.map((r) => r.map((c) => c.trim())).filter((r) => r.some(Boolean));
+  const result = Papa.parse<string[]>(text.replace(/^\uFEFF/, ""), { dynamicTyping: false, skipEmptyLines: "greedy" });
+  const error = result.errors.find((issue) => issue.code !== "UndetectableDelimiter");
+  if (error) throw new Error(`Ошибка в текстовой таблице: ${error.message}`);
+  return result.data;
 }
 
-export async function readFileToGrid(file: File): Promise<Grid> {
+export function decodeText(buffer: ArrayBuffer): string {
+  const bytes = new Uint8Array(buffer);
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder("utf-16le").decode(bytes);
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder("utf-16be").decode(bytes);
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+  catch { return new TextDecoder("windows-1251").decode(bytes); }
+}
+
+/** Keep formatted identifiers, but use underlying date values, never display locale dates. */
+export function spreadsheetCell(cell: { v?: unknown; w?: string; t?: string } | undefined): string {
+  if (!cell) return "";
+  if (cell.v instanceof Date) {
+    return `${cell.v.getUTCFullYear()}-${String(cell.v.getUTCMonth() + 1).padStart(2, "0")}-${String(cell.v.getUTCDate()).padStart(2, "0")}`;
+  }
+  return String(cell.w ?? cell.v ?? "");
+}
+
+export async function readFileToText(
+  file: File,
+  recognize?: (image: string, page: number) => Promise<string>,
+  onProgress: (label: string) => void = () => {},
+): Promise<string> {
+  if (file.size > MAX_FILE_BYTES) throw new Error("Файл больше 20 МБ");
   const name = file.name.toLowerCase();
-  if (/\.(xlsx|xls|ods)$/.test(name)) {
+  if (!/\.(xlsx|xls|ods|docx|csv|tsv|txt|pdf)$/.test(name)) throw new Error("Поддерживаются PDF, Excel, Word .docx, CSV, TSV и TXT. Файл .doc пересохраните как .docx.");
+  const buffer = await file.arrayBuffer();
+  let result = "";
+  if (name.endsWith(".pdf")) {
+    const { readPdf } = await import("./import-pdf");
+    result = await readPdf(buffer, recognize ?? (async () => { throw new Error("Для чтения скана требуется распознавание"); }), onProgress);
+  } else if (/\.(xlsx|xls|ods)$/.test(name)) {
     const XLSX = await import("xlsx");
-    const wb = XLSX.read(await file.arrayBuffer(), { cellDates: true });
-    const grid: Grid = [];
-    for (const sn of wb.SheetNames) {
-      const ws = wb.Sheets[sn];
-      if (!ws) continue;
-      const rows = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, raw: true, defval: "" });
-      for (const r of rows) {
-        const cells = r.map((c) =>
-          c instanceof Date
-            ? `${c.getFullYear()}-${String(c.getMonth() + 1).padStart(2, "0")}-${String(c.getDate()).padStart(2, "0")}`
-            : String(c ?? "").trim(),
-        );
-        if (cells.some(Boolean)) grid.push(cells);
+    const workbook = XLSX.read(buffer, { cellDates: true });
+    const sections: string[] = [];
+    let total = 0;
+    for (const sheetName of workbook.SheetNames) {
+      const sheet = workbook.Sheets[sheetName];
+      if (!sheet?.["!ref"]) continue;
+      const range = XLSX.utils.decode_range(sheet["!ref"]);
+      if ((range.e.r - range.s.r + 1) * (range.e.c - range.s.c + 1) > 200000) throw new Error("Слишком большая таблица. Разделите файл на несколько частей.");
+      const lines: string[] = [];
+      for (let r = range.s.r; r <= range.e.r; r++) {
+        const cells: string[] = [];
+        for (let c = range.s.c; c <= range.e.c; c++) {
+          cells.push(spreadsheetCell(sheet[XLSX.utils.encode_cell({ r, c })]));
+        }
+        if (cells.some((v) => v.trim())) {
+          const line = `Строка ${r + 1}: ${cells.join(" | ")}`;
+          total += line.length;
+          if (total > MAX_SOURCE_CHARS) throw new Error("В файле больше 500 000 символов. Разделите его на несколько файлов.");
+          lines.push(line);
+        }
       }
+      if (lines.length) sections.push(`Лист: ${sheetName}\n${lines.join("\n")}`);
     }
-    return grid;
-  }
-  if (name.endsWith(".docx")) {
+    result = sections.join("\n\n");
+  } else if (name.endsWith(".docx")) {
     const mammoth = await import("mammoth");
-    const buf = await file.arrayBuffer();
-    const { value: html } = await mammoth.convertToHtml({ arrayBuffer: buf });
+    const { value: html } = await mammoth.convertToHtml({ arrayBuffer: buffer });
     const doc = new DOMParser().parseFromString(html, "text/html");
-    const trs = Array.from(doc.querySelectorAll("table tr"));
-    if (trs.length) {
-      return trs
-        .map((tr) => Array.from(tr.querySelectorAll("td,th")).map((td) => (td.textContent ?? "").trim()))
-        .filter((r) => r.some(Boolean));
-    }
-    const { value: text } = await mammoth.extractRawText({ arrayBuffer: buf });
-    return parseDelimited(text);
-  }
-  if (name.endsWith(".doc")) throw new Error("Старый формат .doc не поддерживается — сохраните файл как .docx");
-  return parseDelimited(await file.text());
-}
-
-/** ДД.ММ.ГГГГ / ДД/ММ/ГГГГ / ГГГГ-ММ-ДД → ГГГГ-ММ-ДД; иначе исходная строка. */
-export function normalizeDate(v: string): string {
-  const s = v.trim();
-  if (!s) return "";
-  const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-  if (iso) return `${iso[1]}-${iso[2]!.padStart(2, "0")}-${iso[3]!.padStart(2, "0")}`;
-  const dmy = s.match(/^(\d{1,2})[./](\d{1,2})[./](\d{2,4})$/);
-  if (dmy) {
-    const y = dmy[3]!.length === 2 ? `20${dmy[3]}` : dmy[3]!;
-    return `${y}-${dmy[2]!.padStart(2, "0")}-${dmy[1]!.padStart(2, "0")}`;
-  }
-  return s;
-}
-
-/** Весь файл как текст для умного разбора: таблицы — строками через « | ». */
-export async function readFileToText(file: File): Promise<string> {
-  const name = file.name.toLowerCase();
-  if (name.endsWith(".docx")) {
-    const mammoth = await import("mammoth");
-    const buf = await file.arrayBuffer();
-    const { value: html } = await mammoth.convertToHtml({ arrayBuffer: buf });
-    const doc = new DOMParser().parseFromString(html, "text/html");
-    doc.querySelectorAll("tr").forEach((tr) => {
-      const cells = Array.from(tr.querySelectorAll("td,th")).map((td) => (td.textContent ?? "").trim());
-      tr.replaceWith(doc.createTextNode(cells.join(" | ") + "\n"));
+    doc.querySelectorAll("br").forEach((el) => el.replaceWith(doc.createTextNode("\n")));
+    doc.querySelectorAll("p,li,h1,h2,h3,h4").forEach((el) => el.append("\n\n"));
+    doc.querySelectorAll("table").forEach((table) => {
+      const lines = Array.from(table.rows).map((tr) => Array.from(tr.cells).map((td) => (td.textContent ?? "").trim()).join(" | "));
+      table.replaceWith(doc.createTextNode(`\n\n${lines.join("\n")}\n\n`));
     });
-    doc.querySelectorAll("p,li,h1,h2,h3,h4,br").forEach((el) => el.append("\n"));
-    return (doc.body.textContent ?? "").replace(/\n{3,}/g, "\n\n").trim();
+    result = (doc.body.textContent ?? "").replace(/\n{3,}/g, "\n\n").trim();
+    if (!result && doc.querySelector("img")) throw new Error("В документе только изображения: текст не извлечён. Нужен файл с выделяемым текстом.");
+  } else {
+    const decoded = decodeText(buffer);
+    result = /\.(csv|tsv)$/.test(name) ? parseDelimited(decoded).map((row, i) => `Строка ${i + 1}: ${row.join(" | ")}`).join("\n") : decoded;
   }
-  if (/\.(xlsx|xls|ods)$/.test(name)) {
-    return (await readFileToGrid(file)).map((r) => r.join(" | ")).join("\n");
-  }
-  if (name.endsWith(".doc")) throw new Error("Старый формат .doc не поддерживается — сохраните файл как .docx");
-  return await file.text();
+  if (result.length > MAX_SOURCE_CHARS) throw new Error("В файле больше 500 000 символов. Разделите его на несколько файлов.");
+  if (!result.trim()) throw new Error("В файле нет читаемого текста");
+  return result;
 }
 
-/** Режет текст на куски по границам строк; для таблицы повторяет шапку в каждом куске. */
-export function chunkText(text: string, size = 12000): string[] {
-  const lines = text.split("\n");
-  const header = lines[0] && lines[0].includes(" | ") ? lines[0] : "";
+/** Pack whole orders/paragraphs; carry table headings and nearby context, never silently truncate. */
+export function chunkText(text: string, size = 28000): string[] {
+  if (text.length > MAX_SOURCE_CHARS) throw new Error("Слишком много текста. Разделите его на несколько файлов.");
+  const blocks = text.split(/\n\s*\n|\n(?=\s*(?:Строка \d+:|Лист:|(?:Приказ|Телеграмма|Бұйрық)\s*(?:№|номер)))/i);
   const chunks: string[] = [];
-  let cur = "";
-  for (const line of lines) {
-    if (cur.length + line.length > size && cur) {
-      chunks.push(cur);
-      cur = header && line !== header ? header + "\n" : "";
+  let current = "";
+  let context = "";
+  for (const block of blocks) {
+    if (block.length > 38000) throw new Error("Одна запись длиннее 38 000 символов. Разделите документ по приказам — текст не будет обрезан.");
+    if (current && current.length + block.length + 2 > size) {
+      chunks.push(current);
+      current = context ? `${context}\n\n` : "";
     }
-    cur += line + "\n";
+    current += `${block}\n\n`;
+    if (/^Лист:/.test(block)) context = block.slice(0, 1500);
+    // Word/plain orders retain the final whole paragraph as boundary context.
+    else if (!/^Строка \d+:/.test(block) && block.length < 3500) context = block;
   }
-  if (cur.trim()) chunks.push(cur);
+  if (current.trim()) chunks.push(current);
   return chunks;
 }
