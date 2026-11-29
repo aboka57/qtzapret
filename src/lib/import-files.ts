@@ -89,7 +89,7 @@ export async function readFileToText(
 }
 
 /** Pack whole orders/paragraphs; carry table headings and nearby context, never silently truncate. */
-export function chunkText(text: string, size = 28000): string[] {
+export function chunkText(text: string, size = 38000): string[] {
   if (text.length > MAX_SOURCE_CHARS) throw new Error("Слишком много текста. Разделите его на несколько файлов.");
   const blocks = text.split(/\n\s*\n|\n(?=\s*(?:Строка \d+:|Лист:|(?:Приказ|Телеграмма|Бұйрық)\s*(?:№|номер)))/i);
   const chunks: string[] = [];

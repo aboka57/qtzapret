@@ -7,7 +7,8 @@ export async function readPdf(
   const pdfjs = await import("pdfjs-dist");
   const { default: workerUrl } = await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
   pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
-  const pdf = await pdfjs.getDocument({ data: buffer, isEvalSupported: false }).promise;
+  const loading = pdfjs.getDocument({ data: buffer });
+  const pdf = await loading.promise;
   try {
     if (pdf.numPages > 100) throw new Error("В PDF больше 100 страниц. Разделите его на несколько файлов.");
     const pages: string[] = [];
@@ -47,6 +48,6 @@ export async function readPdf(
     }
     return pages.join("\n\n");
   } finally {
-    await pdf.destroy();
+    await loading.destroy();
   }
 }
