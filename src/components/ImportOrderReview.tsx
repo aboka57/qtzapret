@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ORDER_KINDS, OPERATIONS, STATUSES } from "@/lib/domain";
 import { listFields, textFields, orderErrors, type ImportRow } from "@/lib/import-schema";
 
@@ -29,14 +30,14 @@ export function ImportOrderReview({ row, index, disabled, onChange }: {
           </label>)}
           <label className="space-y-1 text-xs text-muted-foreground">
             <span>Статус</span>
-            <select aria-label={`Статус приказа ${index + 1}`} value={row.status} disabled={disabled || row.saved} onChange={(e) => {
-              const status = STATUSES.find((s) => s.value === e.target.value);
-              if (status && ["active", "expired", "cancelled", "archived", "suspended"].includes(status.value)) {
-                onChange({ ...row, status: status.value as ImportRow["status"] });
+            <Select value={row.status} disabled={disabled || row.saved} onValueChange={(value) => {
+              if (value === "active" || value === "expired" || value === "cancelled" || value === "archived" || value === "suspended") {
+                onChange({ ...row, status: value });
               }
-            }} className="h-9 w-full rounded-md border border-input bg-background px-3 text-foreground">
-              {STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label.ru}</option>)}
-            </select>
+            }}>
+              <SelectTrigger aria-label={`Статус приказа ${index + 1}`}><SelectValue /></SelectTrigger>
+              <SelectContent>{STATUSES.map((s) => <SelectItem key={s.value} value={s.value}>{s.label.ru}</SelectItem>)}</SelectContent>
+            </Select>
           </label>
         </div>
         <fieldset className="space-y-2"><legend className="mb-2 text-xs text-muted-foreground">Вид приказа</legend>

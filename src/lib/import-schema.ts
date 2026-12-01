@@ -53,21 +53,26 @@ export function orderErrors(o: ImportedOrder): string[] {
   if (!o.title.trim()) errors.push("Не указано название");
   if (!o.full_text.trim()) errors.push("Нет полного текста");
   for (const key of ["order_date", "valid_from", "valid_to"] as const) {
-    if (o[key] && !isRealDate(o[key])) errors.push(`Некорректная дата: ${o[key]}`);
+    if (o[key] && !isRealDate(normalizeDate(o[key]))) errors.push(`Некорректная дата: ${o[key]}`);
   }
-  if (isRealDate(o.valid_from) && isRealDate(o.valid_to) && o.valid_from > o.valid_to) errors.push("Начало действия позже окончания");
+  const from = normalizeDate(o.valid_from);
+  const to = normalizeDate(o.valid_to);
+  if (isRealDate(from) && isRealDate(to) && from > to) errors.push("Начало действия позже окончания");
   if (!o.kinds.length) errors.push("Укажите вид приказа");
   if (o.kinds.some((k) => !ORDER_KINDS.some((item) => item.value === k))) errors.push("Неизвестный вид приказа");
   if (o.operations.some((k) => !OPERATIONS.some((item) => item.value === k))) errors.push("Неизвестная операция");
   return errors;
 }
 export function cleanOrder(o: ImportedOrder): ImportedOrder {
+  const parsed = importedOrderSchema.parse(o);
+  for (const [key] of listFields) parsed[key] = parsed[key].map((value) => value.trim()).filter(Boolean);
   return {
-    ...o, number: o.number.replace(/^№\s*/, "").trim(),
+    ...parsed, number: o.number.replace(/^№\s*/, "").trim(),
     order_date: normalizeDate(o.order_date), valid_from: normalizeDate(o.valid_from), valid_to: normalizeDate(o.valid_to),
   };
 }
 export function toOrderInsert(o: ImportedOrder, id: string, userId: string): OrderInsert {
+  o = cleanOrder(o);
   return {
     ...o, id, created_by: userId,
     order_date: o.order_date || null, valid_from: o.valid_from || null, valid_to: o.valid_to || null,
