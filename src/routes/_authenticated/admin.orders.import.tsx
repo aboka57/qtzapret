@@ -1,6 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { FileUp } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -8,12 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ImportOrderReview } from "@/components/ImportOrderReview";
+import { ImportTableMapping } from "@/components/ImportTableMapping";
 import { TrainLoaderMini } from "@/components/TrainLoader";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
-import { extractOrdersAI, recognizePdfPage } from "@/lib/import-ai.functions";
-import { chunkText, readFileToText } from "@/lib/import-files";
+import { readFileDocument } from "@/lib/import-files";
+import { parseLocalText, parseTable, prepareTable, type ImportTable } from "@/lib/import-local";
 import { cleanOrder, orderErrors, toOrderInsert, type ImportRow } from "@/lib/import-schema";
 import { logAction } from "@/lib/orders";
 
@@ -41,35 +41,27 @@ function ImportPage() {
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState("");
   const [problem, setProblem] = useState("");
-  const [pendingChunks, setPendingChunks] = useState<string[]>([]);
+  const [tables, setTables] = useState<ImportTable[]>([]);
+  const [prose, setProse] = useState("");
+  const [mappingDirty, setMappingDirty] = useState(false);
   const [reviewed, setReviewed] = useState(false);
-  const extract = useServerFn(extractOrdersAI);
-  const recognize = useServerFn(recognizePdfPage);
   if (!isStaff) return <p className="text-sm text-muted-foreground">{t("noAccess")}</p>;
 
-  const parseChunks = async (chunks: string[], base: ImportRow[] = []) => {
-    let found = [...base];
-    for (let i = 0; i < chunks.length; i++) {
-      const chunk = chunks[i];
-      if (!chunk) continue;
-      if (stopRef.current) { setPendingChunks(chunks.slice(i)); return; }
-      setProgress(`Распознаю часть ${i + 1} из ${chunks.length} · Найдено: ${found.length}`);
-      const result = await extract({ data: { text: chunk } });
-      if (result.error) {
-        setProblem(result.error);
-        setPendingChunks(chunks.slice(i));
-        return;
+  const parseDocument = (source: string, sourceTables: ImportTable[]) => {
+    const found: ImportRow[] = [];
+    const values = [...sourceTables.flatMap(parseTable), ...parseLocalText(source)];
+    for (const value of values) {
+      const order = cleanOrder(value);
+      if (!found.some((o) => o.number === order.number && o.order_date === order.order_date && o.full_text === order.full_text)) {
+        found.push({ ...order, id: crypto.randomUUID(), selected: true, saved: false });
       }
-      for (const value of result.orders) {
-        const order = cleanOrder(value);
-        if (!found.some((o) => o.number === order.number && o.order_date === order.order_date && o.full_text.replace(/\s+/g, " ") === order.full_text.replace(/\s+/g, " "))) {
-          found.push({ ...order, id: crypto.randomUUID(), selected: true, saved: false });
-        }
-      }
-      setRows([...found]);
-      setPendingChunks(chunks.slice(i + 1));
     }
-    if (!found.length) setProblem("Не найдено приказов. Проверьте извлечённый текст документа.");
+    setRows(found); setReviewed(false); setMappingDirty(false);
+    const unmapped = sourceTables.filter((t) => !t.mapping.some((s) => s === "number" || s === "full_text"));
+    if (unmapped.length) {
+      setMappingDirty(true);
+      setProblem("Не определены колонки некоторых таблиц. Укажите номер или полный текст и примените колонки.");
+    } else setProblem(found.length ? "" : "Не найдено приказов. Проверьте текст документа и колонки.");
   };
 
   const run = async (fn: () => Promise<void>) => {
@@ -79,25 +71,24 @@ function ImportPage() {
     finally { setBusy(false); setProgress(""); }
   };
   const onFile = (file: File) => void run(async () => {
-    setFilename(file.name); setRows([]); setPendingChunks([]); setText("");
+    setFilename(file.name); setRows([]); setTables([]); setText(""); setProse(""); setMappingDirty(false);
     setProgress("Читаю документ…");
-    const content = await readFileToText(file, async (image) => {
-      if (stopRef.current) throw new Error("Чтение остановлено. Чтобы прочитать весь файл, загрузите его повторно.");
-      return (await recognize({ data: { image } })).text;
-    }, setProgress);
-    setText(content);
-    const chunks = chunkText(content);
-    setPendingChunks(chunks);
-    await parseChunks(chunks);
+    const content = await readFileDocument(file, undefined, (label) => {
+      if (stopRef.current) throw new Error("Чтение остановлено. Загрузите файл повторно для полного чтения.");
+      setProgress(label);
+    });
+    if (stopRef.current) throw new Error("Чтение остановлено. Загрузите файл повторно для полного чтения.");
+    setText(content.text); setProse(content.prose);
+    const sourceTables = content.tables.map((t) => prepareTable(t.name, t.grid));
+    setTables(sourceTables);
+    parseDocument(content.prose, sourceTables);
   });
   const parseText = () => void run(async () => {
-    const chunks = chunkText(text);
-    setRows([]); setPendingChunks(chunks);
-    await parseChunks(chunks);
+    setTables([]); setProse(text); parseDocument(text, []);
   });
   const importAll = async () => {
     const selected = rows.filter((r) => r.selected && !r.saved && !orderErrors(r).length);
-    if (!reviewed || pendingChunks.length || !selected.length) return;
+    if (!reviewed || mappingDirty || !selected.length) return;
     setBusy(true); setProblem("");
     let saved = 0;
     try {
@@ -144,16 +135,15 @@ function ImportPage() {
         {filename && <p className="break-all text-xs text-muted-foreground">{filename}</p>}
         <details className="text-sm">
           <summary className="cursor-pointer text-muted-foreground">{text ? "Текст документа" : "Вставить текст"}</summary>
-          <Textarea aria-label="Текст документа" rows={10} value={text} disabled={busy} onChange={(e) => { setText(e.target.value); setReviewed(false); }} className="mt-3 font-mono text-xs" />
-          <Button className="mt-3" variant="outline" disabled={busy || !text.trim()} onClick={parseText}>Распознать текст</Button>
+          <Textarea aria-label="Текст документа" rows={10} value={text} disabled={busy || savedCount > 0} onChange={(e) => { setText(e.target.value); setReviewed(false); setMappingDirty(true); }} className="mt-3 font-mono text-xs" />
+          <Button className="mt-3" variant="outline" disabled={busy || savedCount > 0 || !text.trim()} onClick={parseText}>Распознать текст</Button>
         </details>
         {busy && <div className="space-y-3" role="status"><TrainLoaderMini label={progress} /><Button size="sm" variant="outline" onClick={() => { stopRef.current = true; }}>Остановить после текущей части</Button></div>}
         {problem && <p role="alert" className="break-words text-sm text-ban">{problem}</p>}
-        {pendingChunks.length > 0 && !busy && <div className="flex flex-wrap items-center gap-3">
-          <span className="text-xs text-muted-foreground">Не прочитано частей: {pendingChunks.length}</span>
-          <Button size="sm" variant="outline" onClick={() => void run(() => parseChunks(pendingChunks, rows))}>Продолжить распознавание</Button>
-        </div>}
       </section>
+      {tables.length > 0 && <ImportTableMapping tables={tables} disabled={busy || savedCount > 0} onChange={(next) => {
+        setTables(next); setMappingDirty(true); setReviewed(false);
+      }} onApply={() => void run(async () => { parseDocument(prose, tables); })} />}
       {rows.length > 0 && <section className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2"><h2 className="font-semibold">Найдено приказов: {rows.length}</h2>
           <span className="text-xs text-muted-foreground">К сохранению: {validCount} · С ошибками: {errorCount} · Сохранено: {savedCount}</span>
@@ -161,8 +151,8 @@ function ImportPage() {
         <div className="space-y-2">{rows.map((row, index) => <ImportOrderReview key={row.id} row={row} index={index} disabled={busy} onChange={(updated) => {
           setRows((prev) => prev.map((r) => r.id === updated.id ? updated : r)); setReviewed(false);
         }} />)}</div>
-        <label className="flex items-center gap-2 text-sm"><Checkbox checked={reviewed} disabled={busy || pendingChunks.length > 0} onCheckedChange={(v) => setReviewed(v === true)} />Данные и полный текст проверены</label>
-        <Button disabled={busy || !reviewed || !validCount || pendingChunks.length > 0} onClick={() => void importAll()}><FileUp className="mr-2 h-4 w-4" />Сохранить {validCount} приказов</Button>
+        <label className="flex items-center gap-2 text-sm"><Checkbox checked={reviewed} disabled={busy || mappingDirty} onCheckedChange={(v) => setReviewed(v === true)} />Данные и полный текст проверены</label>
+        <Button disabled={busy || !reviewed || !validCount || mappingDirty} onClick={() => void importAll()}><FileUp className="mr-2 h-4 w-4" />Сохранить {validCount} приказов</Button>
       </section>}
     </div>
   );
