@@ -14,7 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { OPERATIONS, ORDER_KINDS, OWNERSHIP_OPTIONS, STATUSES, VALIDITY_KINDS } from "@/lib/domain";
 import { useI18n } from "@/lib/i18n";
-import { fetchReference, findDuplicateOrders, logAction, type Order } from "@/lib/orders";
+import { fetchReference, findOrderDuplicates, logAction, type Order, type OrderDuplicate } from "@/lib/orders";
 
 type FormState = {
   number: string;
@@ -94,7 +94,7 @@ export function OrderForm({ order }: { order?: Order | null }) {
   const [f, setF] = useState<FormState>(toForm(order));
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [dupes, setDupes] = useState<Order[] | null>(null);
+  const [dupes, setDupes] = useState<OrderDuplicate[]>([]);
 
   const { data: stations = [] } = useQuery({ queryKey: ["ref", "stations"], queryFn: () => fetchReference("stations") });
   const { data: cargos = [] } = useQuery({ queryKey: ["ref", "cargos"], queryFn: () => fetchReference("cargos") });
@@ -103,7 +103,10 @@ export function OrderForm({ order }: { order?: Order | null }) {
     queryFn: () => fetchReference("wagon_types"),
   });
 
-  const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setF((p) => ({ ...p, [key]: value }));
+  const set = <K extends keyof FormState>(key: K, value: FormState[K]) => {
+    setF((p) => ({ ...p, [key]: value }));
+    setDupes([]);
+  };
   const toggle = (key: "kinds" | "operations" | "wagon_ownership", value: string) =>
     set(key, f[key].includes(value) ? f[key].filter((v) => v !== value) : [...f[key], value]);
 
@@ -124,29 +127,22 @@ export function OrderForm({ order }: { order?: Order | null }) {
       toast.error("Дата окончания не может быть раньше даты начала");
       return;
     }
-    // Дубли-контроль: при создании проверяем активные приказы с тем же номером
-    // или тем же сочетанием станция+груз и просим подтверждение.
-    if (!order && dupes === null) {
-      setBusy(true);
-      try {
-        const found = await findDuplicateOrders({
-          number: f.number,
-          stations_to: f.stations_to,
-          cargo_names: f.cargo_names,
-        });
-        if (found.length > 0) {
-          setDupes(found);
-          setBusy(false);
-          return;
-        }
-        setDupes([]);
-      } catch {
-        setDupes([]);
-      }
-      setBusy(false);
-    }
     setBusy(true);
+    setDupes([]);
     try {
+      const candidateId = order?.id ?? crypto.randomUUID();
+      const found = await findOrderDuplicates([{
+        id: candidateId,
+        number: f.number,
+        stations_to: f.stations_to,
+        stations_from: f.stations_from,
+        stations_any: f.stations_any,
+        station_codes: f.station_codes,
+      }]);
+      if (found.length) {
+        setDupes(found);
+        return;
+      }
       const payload = {
         ...f,
         order_date: f.order_date || null,
@@ -173,7 +169,7 @@ export function OrderForm({ order }: { order?: Order | null }) {
         const { data: auth } = await supabase.auth.getUser();
         const { data, error } = await supabase
           .from("orders")
-          .insert({ ...(payload as object), created_by: auth.user?.id ?? null } as never)
+          .insert({ ...(payload as object), id: candidateId, created_by: auth.user?.id ?? null } as never)
           .select("id, number")
           .single();
         if (error) throw error;
@@ -442,30 +438,30 @@ export function OrderForm({ order }: { order?: Order | null }) {
         </Card>
       )}
 
-      {dupes && dupes.length > 0 && (
-        <Card className="border-approval/50">
+      {dupes.length > 0 && (
+        <Card className="border-ban/50">
           <CardContent className="pt-4">
-            <p className="text-sm font-semibold text-foreground">
-              Найдены похожие действующие приказы — проверьте, не дубль ли это:
+            <p className="text-sm font-semibold text-ban">
+              Такой приказ уже есть в базе. Повторное сохранение заблокировано:
             </p>
-            <ul className="mt-2 space-y-1 text-sm">
+            <ul className="mt-2 space-y-2 text-sm">
               {dupes.map((d) => (
-                <li key={d.id} className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs font-bold text-primary">№ {d.number}</span>
-                  <span className="text-muted-foreground">{d.title}</span>
+                <li key={`${d.input_id}-${d.order_id}`} className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-xs font-bold text-primary">№ {d.order_number}</span>
+                  <span className="text-muted-foreground">{d.stations.length ? d.stations.join(", ") : "Без указанных станций"}</span>
                   <a
-                    href={`/orders/${d.id}`}
+                    href={`/orders/${d.order_id}`}
                     target="_blank"
                     rel="noreferrer"
                     className="text-xs text-primary underline"
                   >
-                    открыть
+                    открыть существующий
                   </a>
                 </li>
               ))}
             </ul>
             <p className="mt-2 text-xs text-muted-foreground">
-              Если это всё же новый приказ — нажмите «Сохранить» ещё раз.
+              Измените номер или станции, либо отредактируйте существующий приказ.
             </p>
           </CardContent>
         </Card>
@@ -473,7 +469,7 @@ export function OrderForm({ order }: { order?: Order | null }) {
 
       <div className="flex gap-2">
         <Button onClick={save} disabled={busy}>
-          {busy ? "Сохраняем состав…" : dupes && dupes.length > 0 ? "Сохранить всё равно" : t("save")}
+          {busy ? "Проверяем и сохраняем…" : t("save")}
         </Button>
         <Button variant="outline" onClick={() => void navigate({ to: "/admin/orders" })}>
           {t("cancel")}

@@ -20,17 +20,18 @@ export type Database = {
           actor_email: string | null
           actor_id: string | null
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           id: string
           order_id: string | null
           order_number: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_email?: string | null
           actor_id?: string | null
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           order_id?: string | null
           order_number?: string | null
@@ -40,7 +41,7 @@ export type Database = {
           actor_email?: string | null
           actor_id?: string | null
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           order_id?: string | null
           order_number?: string | null
@@ -63,6 +64,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           code?: string | null
           created_at?: string
@@ -90,6 +92,7 @@ export type Database = {
           size_bytes: number | null
           uploaded_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           file_name: string
@@ -162,6 +165,7 @@ export type Database = {
           wagon_ownership: string[]
           wagon_types: string[]
         }
+        ComputedFields: never
         Insert: {
           approval_with?: string | null
           archived_at?: string | null
@@ -254,6 +258,7 @@ export type Database = {
           full_name: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -277,6 +282,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -299,6 +305,7 @@ export type Database = {
           name: string
           region: string | null
         }
+        ComputedFields: never
         Insert: {
           code?: string | null
           created_at?: string
@@ -322,6 +329,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -343,6 +351,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string
@@ -430,7 +439,16 @@ export type Database = {
           isSetofReturn: true
         }
       }
-      expire_due_orders: { Args: never; Returns: number }
+      expire_due_orders: { Args: Record<PropertyKey, never>; Returns: number }
+      find_order_duplicates: {
+        Args: { p_orders: Json }
+        Returns: {
+          input_id: string
+          order_id: string
+          order_number: string
+          stations: string[]
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -441,7 +459,7 @@ export type Database = {
       is_staff: { Args: { _user_id: string }; Returns: boolean }
       is_super: { Args: { _user_id: string }; Returns: boolean }
       list_app_users: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           email: string
@@ -452,7 +470,7 @@ export type Database = {
       }
       norm_key: { Args: { v: string }; Returns: string }
       site_stats: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           active_count: number
           last_added: string

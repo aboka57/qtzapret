@@ -52,17 +52,21 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="flex min-h-screen w-full">
         <AppSidebar />
         <SidebarInset className="bg-transparent">
-          <header className="glass sticky top-0 z-40 flex h-14 items-center gap-2 px-3 transition-shadow duration-300 has-[button:active]:shadow-[0_0_24px_-8px_var(--primary)]">
-            <SidebarTrigger className="press text-foreground" />
+          <header className="glass sticky top-0 z-40 flex h-14 min-w-0 items-center gap-2 px-3 transition-shadow duration-300 has-[button:active]:shadow-[0_0_24px_-8px_var(--primary)]">
+            <SidebarTrigger
+              aria-label="Открыть меню разделов"
+              title="Открыть меню разделов"
+              className="press relative z-50 h-10 w-10 shrink-0 border border-border/70 bg-secondary/40 text-foreground"
+            />
             <Logo className="h-7 sm:h-8" />
-            <div className="ml-auto flex items-center gap-2">
+            <div className="ml-auto flex min-w-0 shrink-0 items-center gap-2">
               <LangSwitch />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
                     variant="outline"
                     size="sm"
-                    className="press max-w-45 truncate border-border bg-secondary/40 font-mono text-xs text-foreground"
+                    className="press max-w-20 min-w-0 truncate border-border bg-secondary/40 font-mono text-xs text-foreground min-[480px]:max-w-32 sm:max-w-45"
                   >
                     {user?.email ?? "—"}
                   </Button>

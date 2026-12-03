@@ -16,7 +16,13 @@ export const importedOrderSchema = z.object({
   issued_by: text, approval_with: text, notes: text,
 });
 export type ImportedOrder = z.infer<typeof importedOrderSchema>;
-export type ImportRow = ImportedOrder & { id: string; selected: boolean; saved: boolean };
+export type ImportRow = ImportedOrder & {
+  id: string;
+  selected: boolean;
+  saved: boolean;
+  duplicate: string | null;
+  origin: "table" | "text";
+};
 export const extractionSchema = z.object({ orders: z.array(importedOrderSchema) });
 
 export const textFields = [
@@ -62,6 +68,9 @@ export function orderErrors(o: ImportedOrder): string[] {
   if (o.kinds.some((k) => !ORDER_KINDS.some((item) => item.value === k))) errors.push("Неизвестный вид приказа");
   if (o.operations.some((k) => !OPERATIONS.some((item) => item.value === k))) errors.push("Неизвестная операция");
   return errors;
+}
+export function importRowErrors(row: ImportRow): string[] {
+  return [...orderErrors(row), ...(row.duplicate ? [row.duplicate] : [])];
 }
 export function cleanOrder(o: ImportedOrder): ImportedOrder {
   const parsed = importedOrderSchema.parse(o);

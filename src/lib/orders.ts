@@ -244,33 +244,28 @@ export async function fetchExpiringOrders(days = 7): Promise<Order[]> {
   return data ?? [];
 }
 
-/** Поиск возможных дублей: тот же номер или то же сочетание станция+груз. */
-export async function findDuplicateOrders(params: {
+export type DuplicateCandidate = {
+  id: string;
   number: string;
   stations_to: string[];
-  cargo_names: string[];
-  excludeId?: string;
-}): Promise<Order[]> {
-  const found = new Map<string, Order>();
-  const num = params.number.trim();
-  if (num) {
-    let q = supabase.from("orders").select("*").eq("status", "active").ilike("number", num);
-    if (params.excludeId) q = q.neq("id", params.excludeId);
-    const { data } = await q.limit(5);
-    for (const o of data ?? []) found.set(o.id, o);
-  }
-  const station = params.stations_to[0]?.trim();
-  const cargo = params.cargo_names[0]?.trim();
-  if (station && cargo) {
-    let q = supabase
-      .from("orders")
-      .select("*")
-      .eq("status", "active")
-      .contains("stations_to", [station])
-      .contains("cargo_names", [cargo]);
-    if (params.excludeId) q = q.neq("id", params.excludeId);
-    const { data } = await q.limit(5);
-    for (const o of data ?? []) found.set(o.id, o);
-  }
-  return Array.from(found.values());
+  stations_from: string[];
+  stations_any: string[];
+  station_codes: string[];
+};
+
+export type OrderDuplicate = {
+  input_id: string;
+  order_id: string;
+  order_number: string;
+  stations: string[];
+};
+
+/** Exact duplicate guard shared by manual editing and reviewed file imports. */
+export async function findOrderDuplicates(candidates: DuplicateCandidate[]): Promise<OrderDuplicate[]> {
+  if (!candidates.length) return [];
+  const { data, error } = await supabase.rpc("find_order_duplicates", {
+    p_orders: candidates as never,
+  });
+  if (error) throw error;
+  return (data ?? []) as OrderDuplicate[];
 }

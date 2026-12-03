@@ -4,12 +4,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ORDER_KINDS, OPERATIONS, STATUSES } from "@/lib/domain";
-import { listFields, textFields, orderErrors, type ImportRow } from "@/lib/import-schema";
+import { listFields, textFields, importRowErrors, type ImportRow } from "@/lib/import-schema";
 
 export function ImportOrderReview({ row, index, disabled, onChange }: {
   row: ImportRow; index: number; disabled: boolean; onChange: (row: ImportRow) => void;
 }) {
-  const errors = orderErrors(row);
+  const errors = importRowErrors(row);
   return (
     <details className="wagon-arrive rounded-lg border border-border bg-card p-3">
       <summary className="cursor-pointer break-words text-sm text-foreground">
