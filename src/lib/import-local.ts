@@ -20,6 +20,7 @@ const aliases: Partial<Record<ColumnField, string[]>> = {
 };
 export function detectColumns(headers: string[]): ColumnMap {
   return headers.map((header) => {
+    if (/^\s*(?:приказ|телеграмма)\s*$/iu.test(header)) return "full_text";
     const key = normalize(header);
     // A bare № / № п/п is a row counter, not an order number.
     if (!key || key === "пп" || key === "номерстроки") return "ignore";
@@ -45,7 +46,9 @@ function emptyOrder(): ImportedOrder {
   return importedOrderSchema.parse(fields);
 }
 const datePattern = "(?:\\d{4}-\\d{2}-\\d{2}|\\d{1,2}[./]\\d{1,2}[./](?:\\d{4}|\\d{2}))";
-const orderMarker = /(?:Приказ|Телеграмма|Бұйрық)\s*(?:[А-ЯӘІҢҒҮҰҚӨҺA-Z-]+\s+)?(?:№|номер|нөмірі)\s*([^\s,;:]+)/iu;
+const orderMarker = /(?:Приказ|Телеграмма|Бұйрық)\s*(?:[А-ЯӘІҢҒҮҰҚӨҺA-Z-]+\s+)?(?:№|номер|нөмірі)[ \t]*([^\s,;:]+(?:[ \t]+\d+)*(?=[ \t]*(?:о[ \t]*т|\r?\n|$))|[^\s,;:]+)/iu;
+const sourceDate = "(?:[0-9 \\t]{4,}-[0-9 \\t]{2,}-[0-9 \\t]{2,}|[0-9 \\t]{1,}[./][0-9 \\t]{1,}[./][0-9 \\t]{2,})";
+const readSourceDate = (value: string) => normalizeDate(value.replace(/[ \t]/g, ""));
 function choices(value: string, items: { value: string; label: { ru: string; kz: string } }[]): string[] {
   return value.split(/[;\n]+/).map((s) => {
     const key = normalize(s);
@@ -55,9 +58,9 @@ function choices(value: string, items: { value: string; label: { ru: string; kz:
 function infer(o: ImportedOrder): ImportedOrder {
   const source = o.full_text;
   const header = orderMarker.exec(source);
-  if (!o.number) o.number = header?.[1] ?? "";
+  if (!o.number) o.number = (header?.[1] ?? "").replace(/[ \t]/g, "");
   if (!o.order_date && header) {
-    o.order_date = normalizeDate(new RegExp(`^\\s*от\\s+(${datePattern})`, "iu").exec(source.slice((header.index ?? 0) + header[0].length))?.[1] ?? "");
+    o.order_date = readSourceDate(new RegExp(`^[ \\t]*о[ \\t]*т[ \\t]+(${sourceDate})`, "iu").exec(source.slice((header.index ?? 0) + header[0].length))?.[1] ?? "");
   }
   if (!o.valid_from) o.valid_from = normalizeDate(new RegExp(`(?:^|\\s)с\\s+(${datePattern})`, "iu").exec(source)?.[1] ?? "");
   if (!o.valid_to) o.valid_to = normalizeDate(new RegExp(`(?:^|\\s)(?:по|до)\\s+(${datePattern})`, "iu").exec(source)?.[1] ?? "");
@@ -133,7 +136,7 @@ export function parseLocalText(source: string): ImportedOrder[] {
     if (table.mapping.some((s) => s === "number" || s === "full_text")) return parseTable(table);
   }
   // Split only at explicit document starts, not referenced amendments within a paragraph.
-  const numbered = Array.from(text.matchAll(/^[ \t]*\d+[.)]?[ \t]+(?:Приказ|Телеграмма|Бұйрық)\s*(?:[А-ЯӘІҢҒҮҰҚӨҺA-Z-]+\s+)?(?:№|номер|нөмірі)\s*[^\s,;:]+/gimu));
+  const numbered = Array.from(text.matchAll(/^[ \t]*\d(?:[\d \t]*\d)?[.)]?[ \t]+(?:Приказ|Телеграмма|Бұйрық)\s*(?:[А-ЯӘІҢҒҮҰҚӨҺA-Z-]+\s+)?(?:№|номер|нөмірі)\s*[^\s,;:]+/gimu));
   const headers = Array.from(text.matchAll(/^[ \t]*(?:Приказ|Телеграмма|Бұйрық)\s*(?:[А-ЯӘІҢҒҮҰҚӨҺA-Z-]+\s+)?(?:№|номер|нөмірі)\s*[^\s,;:]+/gimu));
   const starts = numbered.length >= 2 ? numbered : headers.filter((header, i) => {
     const previous = headers[i - 1];

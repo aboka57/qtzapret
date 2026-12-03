@@ -20,7 +20,7 @@ describe("free document parsing", () => {
     } finally { fetch.mockRestore(); }
   });
   it("never uses the row counter as the order number", () => {
-    expect(detectColumns(["№ п/п", "ПРИКАЗ", "Полный текст"])).toEqual(["ignore", "ignore", "full_text"]);
+    expect(detectColumns(["№ п/п", "ПРИКАЗ", "Полный текст"])).toEqual(["ignore", "full_text", "full_text"]);
     const orders = parseTable(prepareTable("test", [["№ п/п", "Полный текст"], ["5", "Запретить прием зерна."]]));
     expect(orders[0]?.number).toBe("");
     expect(orders[0] && orderErrors(orders[0])).toContain("Не указан номер");
@@ -64,5 +64,12 @@ describe("free document parsing", () => {
   it("only requires OCR for a missing or very short text layer", () => {
     expect(needsPdfOcr("Приказ №1\nЗапретить прием к перевозке зерна на станцию Алматы-1.")).toBe(false);
     expect(needsPdfOcr("Логотип")).toBe(true);
+  });
+  it("reads PDF digit spacing without altering the complete source", () => {
+    const source = "1 0   Приказ № 21 77   от   2 3 .11 .2026г.\nЗапретить прием.\n1 1 Приказ № 285 от 16 .02.2026г.\nРазрешить оформление.";
+    const orders = parseLocalText(source);
+    expect(orders.map((o) => o.number)).toEqual(["2177", "285"]);
+    expect(orders.map((o) => o.order_date)).toEqual(["2026-11-23", "2026-02-16"]);
+    expect(orders[0]?.full_text).toContain("21 77");
   });
 });
