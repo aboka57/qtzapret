@@ -15,6 +15,7 @@ import { Toaster } from "../components/ui/sonner";
 import { RouteRailProgress } from "../components/TrainLoader";
 import { I18nProvider } from "../lib/i18n";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { EmployeeRegistration } from "@/components/EmployeeRegistration";
 
 
 function NotFoundComponent() {
@@ -146,6 +147,7 @@ function RootComponent() {
         <RouteRailProgress active={navigating} />
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
+        <EmployeeRegistration />
         <Toaster position="top-right" />
       </I18nProvider>
     </QueryClientProvider>

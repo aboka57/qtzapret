@@ -255,23 +255,32 @@ export type Database = {
           avatar_url: string | null
           created_at: string
           email: string
+          first_name: string | null
           full_name: string | null
           id: string
+          job_title: string | null
+          last_name: string | null
         }
         ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
           email: string
+          first_name?: string | null
           full_name?: string | null
           id: string
+          job_title?: string | null
+          last_name?: string | null
         }
         Update: {
           avatar_url?: string | null
           created_at?: string
           email?: string
+          first_name?: string | null
           full_name?: string | null
           id?: string
+          job_title?: string | null
+          last_name?: string | null
         }
         Relationships: []
       }
@@ -469,6 +478,14 @@ export type Database = {
         }[]
       }
       norm_key: { Args: { v: string }; Returns: string }
+      save_employee_profile: {
+        Args: { p_first_name: string; p_job_title: string; p_last_name: string }
+        Returns: undefined
+      }
+      set_employee_job_title: {
+        Args: { p_job_title: string; p_user_id: string }
+        Returns: undefined
+      }
       site_stats: {
         Args: Record<PropertyKey, never>
         Returns: {

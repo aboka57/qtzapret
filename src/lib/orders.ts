@@ -163,6 +163,9 @@ export type UserRow = {
   id: string;
   email: string;
   full_name: string | null;
+  first_name: string | null;
+  last_name: string | null;
+  job_title: string | null;
   created_at: string;
   role: "super_admin" | "admin" | "user" | null;
 };
@@ -170,7 +173,15 @@ export type UserRow = {
 export async function fetchAppUsers(): Promise<UserRow[]> {
   const { data, error } = await supabase.rpc("list_app_users");
   if (error) throw error;
-  return (data ?? []) as UserRow[];
+  const { data: profiles, error: profileError } = await supabase.from("profiles").select("id,first_name,last_name,job_title");
+  if (profileError) throw profileError;
+  const byId = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
+  return (data ?? []).map((user) => ({
+    ...user,
+    first_name: byId.get(user.id)?.first_name ?? null,
+    last_name: byId.get(user.id)?.last_name ?? null,
+    job_title: byId.get(user.id)?.job_title ?? null,
+  }));
 }
 
 export async function setUserRole(userId: string, role: "admin" | "user") {

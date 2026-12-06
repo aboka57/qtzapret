@@ -8,6 +8,13 @@
       "when": 1796263356932,
       "tag": "0000_prevent_duplicate_order_stations",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796556782548,
+      "tag": "0001_employee_registration_positions",
+      "breakpoints": true
     }
   ]
 }

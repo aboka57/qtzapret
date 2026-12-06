@@ -12,3 +12,4 @@
 - Generate share-card QR codes in the browser from the canonical `/orders/$id` URL so each shared image opens its exact order.
 - Use one reusable railway-motion system for route transitions, loading, results, lists, and controls; always honor reduced-motion preferences.
 - Document imports use lazy browser file readers, deterministic table/text parsing and local OCR by default, with editable column mappings and shared-schema validation before explicit reviewed saves; this avoids AI charges and keeps document handling private. AI server functions remain staff-only and are not called by the import screen.
+- Collect missing employee identity once in a root-mounted onboarding dialog after OAuth; keep position validation and reserved-position authorization in database triggers/RPCs, separate from application roles, so browser changes cannot grant privileges.

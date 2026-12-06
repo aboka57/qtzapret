@@ -6,6 +6,9 @@ import { toast } from "sonner";
 import { TrainLoader } from "@/components/TrainLoader";
 import { StaggerItem, StaggerList } from "@/components/PageTransition";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { selectablePositions } from "@/lib/employee-schema";
+import { setEmployeeJobTitle } from "@/lib/employees";
 import { useAuth } from "@/hooks/useAuth";
 import { formatDate } from "@/lib/domain";
 import { useI18n } from "@/lib/i18n";
@@ -19,6 +22,8 @@ export const Route = createFileRoute("/_authenticated/admin/users/")({
       { name: "description", content: "Управление администраторами базы приказов КТЖ." },
       { property: "og:title", content: "Пользователи — QTZapret.kz" },
       { property: "og:description", content: "Назначение и снятие прав администратора." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: UsersPage,
@@ -42,6 +47,16 @@ function UsersPage() {
       void qc.invalidateQueries({ queryKey: ["app-users"] });
     },
     onError: () => toast.error("Не удалось изменить права"),
+  });
+
+  const positionMutation = useMutation({
+    mutationFn: ({ id, title }: { id: string; title: string }) => setEmployeeJobTitle(id, title),
+    onSuccess: () => {
+      toast.success("Должность обновлена");
+      void qc.invalidateQueries({ queryKey: ["app-users"] });
+      void qc.invalidateQueries({ queryKey: ["employee-profile"] });
+    },
+    onError: () => toast.error("Не удалось изменить должность"),
   });
 
   if (!isStaff) return <p className="text-sm text-muted-foreground">{t("noAccess")}</p>;
@@ -78,7 +93,17 @@ function UsersPage() {
                 {u.full_name ? `${u.full_name} · ` : ""}
                 регистрация {formatDate(u.created_at.slice(0, 10))}
               </p>
+              <p className="mt-1 text-xs text-muted-foreground">{u.job_title ?? "Должность не указана"}</p>
             </div>
+            {isSuper && (
+              <div className="w-full sm:w-64">
+                <Select value={u.job_title ?? ""} disabled={positionMutation.isPending}
+                  onValueChange={(title) => positionMutation.mutate({ id: u.id, title })}>
+                  <SelectTrigger aria-label={`Должность сотрудника ${u.email}`}><SelectValue placeholder="Назначить должность" /></SelectTrigger>
+                  <SelectContent>{selectablePositions(true).map((position) => <SelectItem key={position} value={position}>{position}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+            )}
             <span
               className={`rounded-md px-2 py-1 font-mono text-[11px] tracking-wide ${
                 u.role === "super_admin"

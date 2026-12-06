@@ -28,6 +28,8 @@ export const Route = createFileRoute("/auth")({
       },
       { property: "og:title", content: "Вход — QTZapret.kz" },
       { property: "og:description", content: "Доступ к внутренней базе приказов КТЖ." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: AuthPage,
