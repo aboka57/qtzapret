@@ -3,7 +3,7 @@ import { useState } from "react";
 import { LogOut, Save } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
-import { employeeSchema, isEmployeeComplete, RESERVED_POSITION, selectablePositions } from "@/lib/employee-schema";
+import { employeeSchema, isEmployeeComplete, isReservedPosition, selectablePositions } from "@/lib/employee-schema";
 import { fetchEmployeeProfile, saveEmployeeProfile } from "@/lib/employees";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { TrainLoaderMini } from "@/components/TrainLoader";
 
 export function EmployeeRegistration() {
+  const qc = useQueryClient();
   const { user, isSuper } = useAuth();
   const { lang } = useI18n();
   const ru = lang === "ru";
@@ -46,8 +47,10 @@ export function EmployeeRegistration() {
         )}
         <div className="flex justify-center">
           <Button variant="ghost" size="sm" onClick={async () => {
+            await qc.cancelQueries();
+            qc.clear();
             await supabase.auth.signOut();
-            window.location.href = "/auth";
+            window.location.replace("/auth");
           }}>
             <LogOut className="mr-2 h-4 w-4" />{ru ? "Выйти" : "Шығу"}
           </Button>
@@ -69,7 +72,7 @@ function RegistrationForm({ id, isSuper, initial }: {
   const [lastName, setLastName] = useState(initial?.last_name ?? "");
   const [title, setTitle] = useState(initial?.job_title ?? "");
   const [error, setError] = useState("");
-  const reserved = !isSuper && initial?.job_title === RESERVED_POSITION;
+  const reserved = !isSuper && isReservedPosition(initial?.job_title);
   const mutation = useMutation({
     mutationFn: saveEmployeeProfile,
     onSuccess: async () => {

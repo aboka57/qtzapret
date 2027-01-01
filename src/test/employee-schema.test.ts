@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { employeeSchema, isEmployeeComplete, selectablePositions } from "../lib/employee-schema";
+import { employeeSchema, isEmployeeComplete, isReservedPosition, selectablePositions } from "../lib/employee-schema";
 
 describe("employee registration", () => {
   it("offers exactly the four self-selectable positions", () => {
@@ -7,9 +7,17 @@ describe("employee registration", () => {
       "Кассир Товарный", "Старший Товарный Кассир", "Приемосдатчик", "Оператор Тех. Конторы",
     ]);
   });
-  it("offers the reserved position only to a super administrator", () => {
-    expect(selectablePositions(false)).not.toContain("НТК НГР НАП ПАВЛОДАР");
-    expect(selectablePositions(true)).toContain("НТК НГР НАП ПАВЛОДАР");
+  it.each(["НТК", "НГР", "НАП ПАВЛОДАР"])("offers %s only to a super administrator", (position) => {
+    expect(selectablePositions(false)).not.toContain(position);
+    expect(selectablePositions(true)).toContain(position);
+    expect(isReservedPosition(position)).toBe(true);
+  });
+  it("keeps НАП ПАВЛОДАР as one choice and excludes combined and split legacy titles", () => {
+    expect(selectablePositions(true).slice(4)).toEqual(["НТК", "НГР", "НАП ПАВЛОДАР"]);
+    expect(selectablePositions(true)).not.toContain("НАП");
+    expect(selectablePositions(true)).not.toContain("ПАВЛОДАР");
+    expect(selectablePositions(true)).not.toContain("НТК НГР НАП ПАВЛОДАР");
+    expect(isReservedPosition("Приемосдатчик")).toBe(false);
   });
   it("requires first name, last name and job title", () => {
     const valid = { first_name: "Алия", last_name: "Омарова", job_title: "Кассир Товарный" };

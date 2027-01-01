@@ -15,6 +15,20 @@
       "when": 1796556782548,
       "tag": "0001_employee_registration_positions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798796503835,
+      "tag": "0002_separate_reserved_employee_positions",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798796554468,
+      "tag": "0003_nap_pavlodar_single_position",
+      "breakpoints": true
     }
   ]
 }

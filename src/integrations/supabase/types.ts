@@ -465,6 +465,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_reserved_employee_position: {
+        Args: { p_title: string }
+        Returns: boolean
+      }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
       is_super: { Args: { _user_id: string }; Returns: boolean }
       list_app_users: {
